@@ -1114,6 +1114,12 @@ html[data-font="large"] { font-size: 18px; }
    Multi-file starter project
    ============================================================ */
 .project-hero { border-bottom: 1px solid var(--line); }
+.project-switcher { display: flex; gap: 8px; margin-top: 24px; padding-bottom: 4px; overflow-x: auto; }
+.project-switcher button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 180px; padding: 11px 16px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink-soft); text-align: left; }
+.project-switcher button:hover { border-color: var(--line-strong); }
+.project-switcher button.active { background: var(--card); border-color: var(--line-strong); color: var(--forest-ink); box-shadow: var(--shadow-sm); }
+.project-switcher span { font-size: 0.84rem; font-weight: 700; }
+.project-switcher small { font-size: 0.72rem; color: var(--muted); }
 .project-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; flex-shrink: 0; }
 .project-actions small { font-size: 0.76rem; color: var(--muted); }
 .project-overview { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 22px; padding-block: 30px 6px; }

@@ -42,9 +42,10 @@ go run ./cmd/server -addr :8080 -dist ./dist
 - **Spaced repetition**: setiap soal yang dikerjakan dijadwalkan ulang
   (1 → 3 → 7 → ... hari); hub menampilkan soal jatuh tempo dan mode review
   `?review=due`.
-- **Proyek multi-file**: halaman `/proyek` berisi starter Layanan Catatan
-  (`cmd/`, `internal/domain`, `internal/repository`, `internal/httpapi`),
-  unduhan ZIP, pratinjau per file, dan checklist lokal yang tersimpan.
+- **Proyek multi-file**: halaman `/proyek` berisi dua starter—Layanan Catatan
+  (in-memory) dan Catatan + SQLite (`database/sql` + `modernc.org/sqlite`)—
+  masing-masing dengan `cmd/`, `internal/domain`, `internal/repository`,
+  `internal/httpapi`, unduhan ZIP, pratinjau per file, dan checklist lokal.
 - **Lab visual**: simulasi slice/backing array, pointer, scheduler goroutine,
   channel (unbuffered & buffered), dan perjalanan HTTP request.
 - **Playground**: editor kode Go (CodeMirror) dengan eksekusi melalui proxy
@@ -65,7 +66,7 @@ src/
   components/            # layout, editor, code runner, simulasi
   pages/                 # Home, Curriculum, Lesson, Assessment, Lab, Playground
 cmd/server/main.go       # server Go: aset statis + proxy execute
-public/starter/catatan/  # file proyek starter yang dapat diunduh
+public/starter/          # proyek starter catatan dan catatan-sqlite + ZIP
 ```
 
 Contoh kode di `curriculum.ts` diverifikasi dapat dikompilasi dan dijalankan
