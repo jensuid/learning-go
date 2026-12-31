@@ -5,6 +5,7 @@ import Curriculum from './pages/Curriculum';
 import Assessment from './pages/Assessment';
 import AssessmentTest from './pages/AssessmentTest';
 import Project from './pages/Project';
+import WhyGo from './pages/WhyGo';
 import Home from './pages/Home';
 import Lab from './pages/Lab';
 import LessonPage from './pages/Lesson';
@@ -38,6 +39,7 @@ export default function App() {
           <Route path="/asesmen" element={<Assessment />} />
           <Route path="/asesmen/:moduleId" element={<AssessmentTest />} />
           <Route path="/proyek" element={<Project />} />
+          <Route path="/kenapa-go" element={<WhyGo />} />
           <Route path="/belajar/:lessonId" element={<LessonRoute />} />
           <Route path="/lab" element={<Lab />} />
           <Route path="/playground" element={<Playground />} />

@@ -212,7 +212,7 @@ export default function Layout() {
         <footer className="site-footer">
           <div className="footer-top">
             <div className="footer-intro"><Logo /><p>Ruang tenang untuk memahami Go.<br />Dari baris pertama hingga siap production.</p></div>
-            <div className="footer-links"><span>Belajar</span><Link to="/kurikulum">Kurikulum</Link><Link to="/asesmen">Asesmen</Link><Link to="/proyek">Proyek</Link><Link to="/playground">Playground</Link><Link to="/lab">Lab visual</Link></div>
+            <div className="footer-links"><span>Belajar</span><Link to="/kenapa-go">Kenapa Go?</Link><Link to="/kurikulum">Kurikulum</Link><Link to="/asesmen">Asesmen</Link><Link to="/proyek">Proyek</Link><Link to="/playground">Playground</Link><Link to="/lab">Lab visual</Link></div>
             <div className="footer-links"><span>Referensi</span><a href="https://go.dev/doc/" target="_blank" rel="noreferrer">Dokumentasi Go ↗</a><a href="https://go.dev/doc/effective_go" target="_blank" rel="noreferrer">Effective Go ↗</a><a href="https://go.dev/ref/spec" target="_blank" rel="noreferrer">Language spec ↗</a></div>
             <div className="footer-note"><span className="eyebrow">PRINSIP KAMI</span><p>Paham alasannya.<br />Bukan sekadar menirunya.</p></div>
           </div>

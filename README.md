@@ -56,6 +56,8 @@ go run ./cmd/server -addr :8080 -dist ./dist
 - **Pencarian**: pintasan `Ctrl/⌘ + K`.
 - **Pengaturan tampilan**: tema terang/gelap dan ukuran teks kecil/normal/besar;
   preferensi tersimpan di browser dan mengikuti preferensi sistem saat pertama dibuka.
+- **Kenapa Go?**: halaman `/kenapa-go` berisi alasan teknis, peta domain
+  kekuatan Go, matriks keputusan, dan empat mitos yang diluruskan.
 
 ## Struktur
 
