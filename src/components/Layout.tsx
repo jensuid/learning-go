@@ -143,7 +143,7 @@ export default function Layout() {
   const pageEntries = [
     { id: 'page-kenapa-go', title: 'Kenapa Go?', description: 'Alasan memilih Go, peta domain kekuatan, matriks keputusan, dan mitos.', meta: 'Halaman · Fondasi', path: '/kenapa-go', keywords: 'kenapa go domain keputusan mitos cloud backend cli' },
     { id: 'page-proyek', title: 'Proyek starter multi-file', description: 'Catatan in-memory, Catatan + SQLite, Worker Pool, ZIP, dan checklist.', meta: 'Halaman · Praktik', path: '/proyek', keywords: 'proyek starter multi file catatan sqlite worker pool zip checklist' },
-    { id: 'page-asesmen', title: 'Asesmen per modul', description: '56 soal, skor, pembahasan, review soal salah, dan jadwal pengulangan.', meta: 'Halaman · Asesmen', path: '/asesmen', keywords: 'asesmen ujian kuis soal skor review spaced repetition' },
+    { id: 'page-asesmen', title: 'Asesmen per modul', description: '70 soal dengan opsi diacak, skor, pembahasan, review soal salah, dan jadwal pengulangan.', meta: 'Halaman · Asesmen', path: '/asesmen', keywords: 'asesmen ujian kuis soal skor review spaced repetition' },
     { id: 'page-lab', title: 'Lab visual', description: 'Simulasi slice, pointer, goroutine, channel, dan HTTP request.', meta: 'Halaman · Visual', path: '/lab', keywords: 'lab visual simulasi slice pointer goroutine channel http' },
     { id: 'page-playground', title: 'Playground Go', description: 'Editor dan eksekusi kode Go langsung di browser.', meta: 'Halaman · Praktik', path: '/playground', keywords: 'playground editor kode jalankan go' },
     { id: 'page-kurikulum', title: 'Kurikulum', description: 'Peta belajar 7 modul dan 42 materi terstruktur.', meta: 'Halaman · Belajar', path: '/kurikulum', keywords: 'kurikulum modul materi peta belajar' },

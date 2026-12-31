@@ -111,4 +111,6 @@ Perlu screenshot manual pada 1440, 1024, 768, dan 390; khususnya grid 4 kolom ha
 - `?review=due`/`?review=wrong` kosong menampilkan empty state, bukan uji penuh.
 - Fokus otomatis berpindah ke hasil setelah submit dan ke judul saat memulai ulang.
 - Diverifikasi ulang dengan Chrome headless: menu Escape/klik-luar, pencarian “SQLite” (2 hasil) dan “Kenapa Go”, empty-state due, submit 100%, fokus `assessment-result`, 0 error konsol.
+- 12 materi inti kini menampilkan latihan bertingkat dengan label DASAR, MENENGAH, dan TANTANGAN; aksen warna membedakan tingkat menengah dan tantangan.
+- Opsi asesmen diacak per percobaan (termasuk saat mengulang), sementara jawaban dan skor tetap dipetakan dengan benar. Diverifikasi Chrome headless pada modul Fondasi: urutan opsi berbeda dari data, berubah saat diulang, 10/10 jawaban benar tetap menghasilkan 100%.
 - Masih terbuka: smoke test Playwright/axe di CI, uji screen reader nyata, dan screenshot manual halaman baru.

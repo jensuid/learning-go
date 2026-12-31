@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, RotateCcw, X } from 'lucide-react';
 import { modules } from '../data/curriculum';
 import { localDateKey, useProgress } from '../lib/progress';
+import { buildOptionOrders } from '../lib/assessment';
 
 type Result = { correct: number; total: number; score: number; wrongIds: string[]; full: boolean };
 
@@ -23,8 +24,10 @@ export default function AssessmentTest() {
     : [];
   const initialPracticeIds = reviewMode === 'wrong' ? wrongIds : reviewMode === 'due' ? dueIds : [];
   const isReviewRequest = reviewMode === 'wrong' || reviewMode === 'due';
-  const [questionIds, setQuestionIds] = useState<string[]>(
-    module ? (isReviewRequest ? initialPracticeIds : module.assessment.map((item) => item.id)) : [],
+  const initialQuestionIds = module ? (isReviewRequest ? initialPracticeIds : module.assessment.map((item) => item.id)) : [];
+  const [questionIds, setQuestionIds] = useState<string[]>(initialQuestionIds);
+  const [optionOrders, setOptionOrders] = useState<Record<string, number[]>>(() =>
+    buildOptionOrders(module ? module.assessment.filter((item) => initialQuestionIds.includes(item.id)) : []),
   );
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
@@ -43,7 +46,9 @@ export default function AssessmentTest() {
       })
       .map((question) => question.id);
     const nextPracticeIds = reviewMode === 'wrong' ? nextWrongIds : reviewMode === 'due' ? nextDueIds : [];
-    setQuestionIds(isReviewRequest ? nextPracticeIds : module.assessment.map((item) => item.id));
+    const nextQuestionIds = isReviewRequest ? nextPracticeIds : module.assessment.map((item) => item.id);
+    setQuestionIds(nextQuestionIds);
+    setOptionOrders(buildOptionOrders(module.assessment.filter((item) => nextQuestionIds.includes(item.id))));
     setAnswers({});
     setSubmitted(false);
     setResult(null);
@@ -91,6 +96,7 @@ export default function AssessmentTest() {
 
   const retry = (ids: string[], asPractice: boolean) => {
     setQuestionIds(ids);
+    setOptionOrders(buildOptionOrders(module.assessment.filter((item) => ids.includes(item.id))));
     setAnswers({});
     setSubmitted(false);
     setResult(null);
@@ -183,13 +189,15 @@ export default function AssessmentTest() {
           const chosen = answers[question.id];
           const revealed = submitted;
           const isCorrect = chosen === question.answer;
+          const optionOrder = optionOrders[question.id] ?? question.options.map((_, optionIndex) => optionIndex);
           return (
             <section className="assessment-question" key={question.id} aria-labelledby={`q-${question.id}`}>
               <span className="assessment-question-number">Soal {index + 1}</span>
               <h2 id={`q-${question.id}`}>{question.question}</h2>
               <fieldset className="assessment-options">
                 <legend className="visually-hidden">Pilih satu jawaban</legend>
-                {question.options.map((option, optionIndex) => {
+                {optionOrder.map((optionIndex, displayIndex) => {
+                  const option = question.options[optionIndex];
                   const selected = chosen === optionIndex;
                   const correct = optionIndex === question.answer;
                   const wrong = revealed && selected && !correct;
@@ -205,7 +213,7 @@ export default function AssessmentTest() {
                         onChange={() => { if (!submitted) setAnswers((current) => ({ ...current, [question.id]: optionIndex })); }}
                         disabled={submitted}
                       />
-                      <span className="assessment-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
+                      <span className="assessment-option-letter">{String.fromCharCode(65 + displayIndex)}</span>
                       <span className="assessment-option-text">{option}</span>
                       {revealed && correct && <Check size={18} aria-hidden="true" />}
                       {wrong && <X size={18} aria-hidden="true" />}

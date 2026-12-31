@@ -1,8 +1,9 @@
 # RuangGo — Paham Go, bukan sekadar bisa
 
 Learning web berbahasa Indonesia untuk menguasai konsep dan aplikasi Go:
-42 materi terstruktur dalam 7 modul, playground Go, 5 lab visual interaktif,
-kuis dengan penjelasan, serta progres yang tersimpan di browser.
+42 materi terstruktur dalam 7 modul, 70 soal asesmen dengan opsi diacak,
+playground Go, 5 lab visual interaktif, kuis dengan penjelasan, serta progres
+yang tersimpan di browser.
 
 ## Menjalankan
 
@@ -27,18 +28,20 @@ go run ./cmd/server -addr :8080 -dist ./dist
 ## Fitur
 
 - **Kurikulum**: 7 modul — Fondasi, Data & struktur program, Membangun aplikasi,
-  Concurrency, Aplikasi web & data, Menuju production. Mencakup toolchain,
+  Concurrency, Aplikasi web & data, Menuju production, Proyek terpadu. Mencakup toolchain,
   defer/panic/recover, closure, string/rune, embedding, io.Reader/Writer,
   error kustom/errors.As, HTTP client/retry, serta contoh testing, benchmark,
   REST, dan capstone yang runnable. Contoh database dan Dockerfile tersedia
   sebagai blok kode statis. Modul 07 berisi proyek terpadu: CLI JSON, worker
   pool, dan URL shortener HTTP.
 - **Halaman materi**: penjelasan konsep, poin kunci, contoh kode yang dapat
-  dijalankan langsung, blok Latihan di setiap materi, kuis dengan umpan balik,
+  dijalankan langsung, blok Latihan di setiap materi (12 materi inti memiliki
+  latihan bertingkat dasar, menengah, dan tantangan), kuis dengan umpan balik,
   tandai selesai, simpan materi.
-- **Asesmen per modul**: 8 soal per modul (56 soal), skor tersimpan,
-  pembahasan, tombol “Ulangi yang salah” dari hub maupun hasil, dan soal yang
-  sudah benar di latihan dihapus dari daftar salah tanpa mengubah skor terbaik.
+- **Asesmen per modul**: 10 soal per modul (70 soal) dengan opsi yang diacak
+  setiap percobaan, skor tersimpan, pembahasan, tombol “Ulangi yang salah” dari
+  hub maupun hasil, dan soal yang sudah benar di latihan dihapus dari daftar
+  salah tanpa mengubah skor terbaik.
 - **Spaced repetition**: setiap soal yang dikerjakan dijadwalkan ulang
   (1 → 3 → 7 → ... hari); hub menampilkan soal jatuh tempo dan mode review
   `?review=due`.
@@ -64,8 +67,9 @@ go run ./cmd/server -addr :8080 -dist ./dist
 
 ```
 src/
-  data/curriculum.ts     # seluruh konten 42 materi + kuis
+  data/curriculum.ts     # seluruh konten 42 materi + 70 soal
   data/project.ts        # metadata starter project multi-file
+  lib/assessment.ts      # pengacakan urutan opsi asesmen
   lib/progress.tsx       # context progres + localStorage
   components/            # layout, editor, code runner, simulasi
   pages/                 # Home, Curriculum, Lesson, Assessment, Lab, Playground

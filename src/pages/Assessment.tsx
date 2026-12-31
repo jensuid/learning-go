@@ -36,7 +36,7 @@ export default function Assessment() {
         <div>
           <span className="eyebrow">ASESMEN PER MODUL</span>
           <h1>Uji pemahaman.<br /><em>Temukan celahnya.</em></h1>
-          <p>Jawab soal tiap modul, baca pembahasan, lalu ulangi hanya soal yang salah. Skor tersimpan di browser ini.</p>
+          <p>Jawab soal tiap modul, baca pembahasan, lalu ulangi hanya soal yang salah. Urutan opsi diacak setiap percobaan; skor tersimpan di browser ini.</p>
         </div>
         <div className="assessment-hero-badge"><ClipboardCheck size={44} strokeWidth={1.3} /><span>{totalQuestions} soal<br />untuk {modules.length} modul</span></div>
       </section>

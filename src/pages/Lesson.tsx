@@ -15,6 +15,21 @@ const simByLesson: Record<string, () => ReactElement> = {
   'http-server': () => <HttpSimulation embedded />,
 };
 
+function getExercise(paragraph: string) {
+  const prefixes = [
+    ['Latihan dasar:', 'tier-dasar', 'LATIHAN DASAR'],
+    ['Latihan menengah:', 'tier-menengah', 'LATIHAN MENENGAH'],
+    ['Tantangan:', 'tier-tantangan', 'TANTANGAN'],
+    ['Latihan:', 'tier-umum', 'LATIHAN'],
+  ] as const;
+  for (const [prefix, tier, label] of prefixes) {
+    if (paragraph.startsWith(prefix)) {
+      return { tier, label, text: paragraph.slice(prefix.length).trim() };
+    }
+  }
+  return null;
+}
+
 export default function LessonPage() {
   const { lessonId } = useParams();
   const lesson = findLesson(lessonId);
@@ -125,9 +140,12 @@ export default function LessonPage() {
 
           <section className="lesson-body">
             <span className="eyebrow"><Lightbulb size={14} /> TENTANG KONSEP INI</span>
-            {paragraphs.map((paragraph, i) => paragraph.startsWith('Latihan:')
-              ? <div className="lesson-exercise" key={i}><span className="exercise-label"><Target size={15} /> LATIHAN</span><p>{paragraph.replace(/^Latihan:\s*/, '')}</p></div>
-              : <p key={i}>{paragraph}</p>)}
+            {paragraphs.map((paragraph, i) => {
+              const exercise = getExercise(paragraph);
+              return exercise
+                ? <div className={`lesson-exercise ${exercise.tier}`} key={i}><span className="exercise-label"><Target size={15} /> {exercise.label}</span><p>{exercise.text}</p></div>
+                : <p key={i}>{paragraph}</p>;
+            })}
             <div className="key-points"><h2><CheckCircle2 size={18} /> Yang perlu diingat</h2><ul>{lesson.keyPoints.map((point) => <li key={point}><Check size={16} /> {point}</li>)}</ul></div>
           </section>
 
