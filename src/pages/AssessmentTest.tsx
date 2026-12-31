@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, RotateCcw, X } from 'lucide-react';
 import { modules } from '../data/curriculum';
@@ -22,13 +22,16 @@ export default function AssessmentTest() {
       .map((question) => question.id)
     : [];
   const initialPracticeIds = reviewMode === 'wrong' ? wrongIds : reviewMode === 'due' ? dueIds : [];
+  const isReviewRequest = reviewMode === 'wrong' || reviewMode === 'due';
   const [questionIds, setQuestionIds] = useState<string[]>(
-    module ? (initialPracticeIds.length > 0 ? initialPracticeIds : module.assessment.map((item) => item.id)) : [],
+    module ? (isReviewRequest ? initialPracticeIds : module.assessment.map((item) => item.id)) : [],
   );
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
-  const [practice, setPractice] = useState(initialPracticeIds.length > 0);
+  const [practice, setPractice] = useState(isReviewRequest && initialPracticeIds.length > 0);
+  const resultRef = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (!module) return;
@@ -40,13 +43,17 @@ export default function AssessmentTest() {
       })
       .map((question) => question.id);
     const nextPracticeIds = reviewMode === 'wrong' ? nextWrongIds : reviewMode === 'due' ? nextDueIds : [];
-    setQuestionIds(nextPracticeIds.length > 0 ? nextPracticeIds : module.assessment.map((item) => item.id));
+    setQuestionIds(isReviewRequest ? nextPracticeIds : module.assessment.map((item) => item.id));
     setAnswers({});
     setSubmitted(false);
     setResult(null);
-    setPractice(nextPracticeIds.length > 0);
+    setPractice(isReviewRequest && nextPracticeIds.length > 0);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [moduleId, reviewMode]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (submitted) resultRef.current?.focus();
+  }, [submitted]);
 
   if (!module) {
     return (
@@ -89,6 +96,7 @@ export default function AssessmentTest() {
     setResult(null);
     setPractice(asPractice);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.requestAnimationFrame(() => headingRef.current?.focus());
   };
 
   const scoreMessage = result && result.score >= 80
@@ -96,6 +104,26 @@ export default function AssessmentTest() {
     : result && result.score >= 60
       ? 'Cukup. Rapikan yang belum.'
       : 'Perlu diulang.';
+
+  if (questionIds.length === 0) {
+    return (
+      <div className="assessment-test page-width">
+        <div className="assessment-test-top">
+          <Link to="/asesmen" className="assessment-back"><ArrowLeft size={16} /> Semua asesmen</Link>
+          <span className="assessment-test-meta">Modul {module.number}</span>
+        </div>
+        <div className="assessment-empty">
+          <span className="eyebrow">{reviewMode === 'due' ? 'REVIEW JATUH TEMPO' : 'ULANGI YANG SALAH'}</span>
+          <h1>{reviewMode === 'due' ? 'Tidak ada soal yang jatuh tempo.' : 'Belum ada soal yang perlu diulang.'}</h1>
+          <p>{reviewMode === 'due' ? 'Jadwal pengulangan hari ini sudah bersih. Kembali lagi saat ada soal yang jatuh tempo.' : 'Kerjakan uji penuh terlebih dahulu, lalu jawab beberapa soal dengan benar untuk mengisi daftar review.'}</p>
+          <div className="assessment-empty-actions">
+            <button className="button button-primary" onClick={() => retry(module.assessment.map((item) => item.id), false)}>Mulai uji penuh</button>
+            <Link to="/asesmen" className="text-link">Kembali ke daftar modul</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="assessment-test page-width">
@@ -105,7 +133,7 @@ export default function AssessmentTest() {
       </div>
       <header className="assessment-test-head">
         <span className="eyebrow">UJI MODUL {module.number}</span>
-        <h1>{module.title}</h1>
+        <h1 ref={headingRef} tabIndex={-1}>{module.title}</h1>
         <p>Jawab semua soal, lalu tekan Kirim jawaban. Setelah dinilai, kamu bisa membaca pembahasan dan mengulang soal yang salah.</p>
         {!submitted && (
           <div className="assessment-progress-row">
@@ -116,7 +144,7 @@ export default function AssessmentTest() {
       </header>
 
       {submitted && result && (
-        <section className="assessment-result" aria-live="polite">
+        <section ref={resultRef} className="assessment-result" aria-live="polite" tabIndex={-1}>
           <div className="assessment-result-score">
             <span>Skor</span>
             <strong>{result.score}<small>%</small></strong>

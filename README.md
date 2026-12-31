@@ -53,7 +53,8 @@ go run ./cmd/server -addr :8080 -dist ./dist
   server (`/api/execute`, yang meneruskan ke Go Playground).
 - **Progres**: jumlah materi selesai, menit fokus, streak harian, materi
   terakhir — disimpan di `localStorage`.
-- **Pencarian**: pintasan `Ctrl/⌘ + K`.
+- **Pencarian**: materi dan halaman (Kenapa Go, Proyek, Asesmen, Lab,
+  Playground) dengan pintasan `Ctrl/⌘ + K`.
 - **Pengaturan tampilan**: tema terang/gelap dan ukuran teks kecil/normal/besar;
   preferensi tersimpan di browser dan mengikuti preferensi sistem saat pertama dibuka.
 - **Kenapa Go?**: halaman `/kenapa-go` berisi alasan teknis, peta domain

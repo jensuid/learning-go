@@ -102,3 +102,13 @@ Perlu screenshot manual pada 1440, 1024, 768, dan 390; khususnya grid 4 kolom ha
 3. Perluas pencarian ke `/proyek`, `/kenapa-go`, dan `/asesmen`.
 4. Tambahkan empty state untuk `review=due`/`review=wrong` kosong.
 5. Uji manual dengan screen reader (NVDA/VoiceOver) dan screenshot WhyGo/proyek di 1440/1024/768/390.
+
+## Status perbaikan setelah audit
+
+- Menu mobile kini menutup dengan Escape/klik-luar, memindahkan fokus ke tautan pertama saat dibuka, dan mengembalikan fokus ke tombol saat ditutup.
+- CTA teks hero memiliki tinggi 44px.
+- Pencarian kini mencakup halaman `/kenapa-go`, `/proyek`, `/asesmen`, `/lab`, `/playground`, dan `/kurikulum`.
+- `?review=due`/`?review=wrong` kosong menampilkan empty state, bukan uji penuh.
+- Fokus otomatis berpindah ke hasil setelah submit dan ke judul saat memulai ulang.
+- Diverifikasi ulang dengan Chrome headless: menu Escape/klik-luar, pencarian “SQLite” (2 hasil) dan “Kenapa Go”, empty-state due, submit 100%, fokus `assessment-result`, 0 error konsol.
+- Masih terbuka: smoke test Playwright/axe di CI, uji screen reader nyata, dan screenshot manual halaman baru.

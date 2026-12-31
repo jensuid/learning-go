@@ -98,3 +98,10 @@ Rekomendasi: cantumkan tabel kebutuhan versi di README dan halaman `/proyek`.
 3. Perbaiki snippet Dockerfile dan tautkan lesson database ke starter SQLite.
 4. Tambahkan empty state untuk `review=due`/`review=wrong` tanpa soal.
 5. Tambahkan test otomatis aplikasi (kurikulum, SRS, progress, smoke test) dan jalankan di CI.
+
+## Status perbaikan setelah audit
+
+- Interval SRS sudah disamakan menjadi 1 → 3 → 7 → 14 → 30 → 60 hari.
+- Snippet Dockerfile tidak lagi bergantung pada `go.sum`; catatan caching dependency ditambahkan.
+- Lesson `database` kini menautkan ke starter `/proyek` Catatan + SQLite.
+- Masih terbuka: kedalaman 10–12 lesson inti, soal prediksi output di bank asesmen, test otomatis aplikasi/CI.

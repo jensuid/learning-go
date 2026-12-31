@@ -141,6 +141,16 @@ export default function LessonPage() {
             </section>
           )}
 
+          {lesson.relatedLink && (
+            <div className="lesson-related">
+              <div>
+                <span className="eyebrow">{lesson.relatedLink.label}</span>
+                <p>{lesson.relatedLink.text}</p>
+              </div>
+              <Link to={lesson.relatedLink.to}>Buka proyek <ArrowRight size={16} /></Link>
+            </div>
+          )}
+
           {Simulation && (
             <section className="lesson-simulation">
               <div className="lesson-sim-heading"><span className="eyebrow"><FlaskConical size={14} /> LAB VISUAL</span><p>Jangan cuma membayangkan—gerakkan dan amati modelnya.</p></div>

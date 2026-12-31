@@ -38,6 +38,8 @@ export default function Layout() {
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
   const searchModalRef = useRef<HTMLElement>(null);
   const displayRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { completed } = useProgress();
@@ -95,6 +97,30 @@ export default function Layout() {
   }, [displayOpen]);
 
   useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (!menuRef.current?.contains(target) && !menuButtonRef.current?.contains(target)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    const frame = window.requestAnimationFrame(() => menuRef.current?.querySelector<HTMLElement>('.nav-link')?.focus());
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
     if (!searchOpen) return;
     setActiveResult(0);
     const background = [document.querySelector('.site-header'), document.querySelector('#main-content'), document.querySelector('.site-footer')]
@@ -114,13 +140,38 @@ export default function Layout() {
     setActiveResult(0);
   }, [query]);
 
-  const results = query.trim().length > 0
-    ? allLessons.filter((lesson) => `${lesson.title} ${lesson.description} ${lesson.moduleTitle}`.toLowerCase().includes(query.toLowerCase())).slice(0, 7)
-    : allLessons.slice(0, 5);
+  const pageEntries = [
+    { id: 'page-kenapa-go', title: 'Kenapa Go?', description: 'Alasan memilih Go, peta domain kekuatan, matriks keputusan, dan mitos.', meta: 'Halaman · Fondasi', path: '/kenapa-go', keywords: 'kenapa go domain keputusan mitos cloud backend cli' },
+    { id: 'page-proyek', title: 'Proyek starter multi-file', description: 'Catatan in-memory, Catatan + SQLite, Worker Pool, ZIP, dan checklist.', meta: 'Halaman · Praktik', path: '/proyek', keywords: 'proyek starter multi file catatan sqlite worker pool zip checklist' },
+    { id: 'page-asesmen', title: 'Asesmen per modul', description: '56 soal, skor, pembahasan, review soal salah, dan jadwal pengulangan.', meta: 'Halaman · Asesmen', path: '/asesmen', keywords: 'asesmen ujian kuis soal skor review spaced repetition' },
+    { id: 'page-lab', title: 'Lab visual', description: 'Simulasi slice, pointer, goroutine, channel, dan HTTP request.', meta: 'Halaman · Visual', path: '/lab', keywords: 'lab visual simulasi slice pointer goroutine channel http' },
+    { id: 'page-playground', title: 'Playground Go', description: 'Editor dan eksekusi kode Go langsung di browser.', meta: 'Halaman · Praktik', path: '/playground', keywords: 'playground editor kode jalankan go' },
+    { id: 'page-kurikulum', title: 'Kurikulum', description: 'Peta belajar 7 modul dan 42 materi terstruktur.', meta: 'Halaman · Belajar', path: '/kurikulum', keywords: 'kurikulum modul materi peta belajar' },
+  ];
+  const normalizedQuery = query.trim().toLowerCase();
+  const lessonEntries = allLessons.map((lesson) => ({
+    id: lesson.id,
+    title: lesson.title,
+    description: lesson.description,
+    meta: `Modul ${lesson.moduleNumber} · ${lesson.moduleTitle}`,
+    path: `/belajar/${lesson.id}`,
+    completed: completed.includes(lesson.id),
+    kind: 'lesson' as const,
+    haystack: `${lesson.title} ${lesson.description} ${lesson.moduleTitle} ${lesson.keyPoints.join(' ')} ${lesson.content.join(' ')}`.toLowerCase(),
+  }));
+  const pageSearchEntries = pageEntries.map((entry) => ({
+    ...entry,
+    completed: false,
+    kind: 'page' as const,
+    haystack: `${entry.title} ${entry.description} ${entry.keywords}`.toLowerCase(),
+  }));
+  const results = normalizedQuery.length > 0
+    ? [...lessonEntries, ...pageSearchEntries].filter((entry) => entry.haystack.includes(normalizedQuery)).slice(0, 7)
+    : lessonEntries.slice(0, 5);
 
-  const openResult = (id: string) => {
+  const openResult = (path: string) => {
     setSearchOpen(false);
-    navigate(`/belajar/${id}`);
+    navigate(path);
   };
 
   const handleSearchInputKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
@@ -132,7 +183,7 @@ export default function Layout() {
       setActiveResult((current) => Math.max(current - 1, 0));
     } else if (event.key === 'Enter' && results[activeResult]) {
       event.preventDefault();
-      openResult(results[activeResult].id);
+      openResult(results[activeResult].path);
     }
   };
 
@@ -160,7 +211,7 @@ export default function Layout() {
       <header className="site-header">
         <div className="header-inner">
           <Logo />
-          <nav id="main-navigation" className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Navigasi utama">
+          <nav ref={menuRef} id="main-navigation" className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Navigasi utama">
             {navItems.map(({ to, label, icon: Icon }) => (
               <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
                 <Icon size={17} /><span>{label}</span>
@@ -168,7 +219,7 @@ export default function Layout() {
             ))}
           </nav>
           <div className="header-actions">
-            <button ref={searchTriggerRef} className="search-trigger" onClick={() => setSearchOpen(true)} aria-label="Cari materi" aria-haspopup="dialog">
+            <button ref={searchTriggerRef} className="search-trigger" onClick={() => setSearchOpen(true)} aria-label="Cari materi atau halaman" aria-haspopup="dialog">
               <Search size={17} /><span>Cari materi...</span><kbd>⌘ K</kbd>
             </button>
             <div className="display-settings" ref={displayRef}>
@@ -199,7 +250,7 @@ export default function Layout() {
             <Link to={`/belajar/${allLessons.find((item) => !completed.includes(item.id))?.id ?? 'hello-go'}`} className="button button-small button-primary header-cta">
               Lanjut belajar <ArrowRight size={16} />
             </Link>
-            <button className="icon-button mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'} aria-expanded={menuOpen} aria-controls="main-navigation">
+            <button ref={menuButtonRef} className="icon-button mobile-menu" onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? 'Tutup menu' : 'Buka menu'} aria-expanded={menuOpen} aria-controls="main-navigation">
               {menuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
@@ -223,16 +274,16 @@ export default function Layout() {
       {searchOpen && (
         <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) closeSearch(); }}>
           <section ref={searchModalRef} className="search-modal" role="dialog" aria-modal="true" aria-label="Pencarian materi" onKeyDown={handleModalKeyDown}>
-            <div className="search-input-wrap"><Search size={21} /><input ref={searchInputRef} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={handleSearchInputKeyDown} placeholder="Cari slice, goroutine, HTTP..." aria-label="Kata kunci" aria-controls="search-results" aria-autocomplete="list" aria-activedescendant={results[activeResult] ? `search-result-${results[activeResult].id}` : undefined} /><button className="icon-button" onClick={closeSearch} aria-label="Tutup pencarian"><X size={19} /></button></div>
+            <div className="search-input-wrap"><Search size={21} /><input ref={searchInputRef} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={handleSearchInputKeyDown} placeholder="Cari materi, proyek, asesmen..." aria-label="Kata kunci" aria-controls="search-results" aria-autocomplete="list" aria-activedescendant={results[activeResult] ? `search-result-${results[activeResult].id}` : undefined} /><button className="icon-button" onClick={closeSearch} aria-label="Tutup pencarian"><X size={19} /></button></div>
             <div className="search-results" id="search-results" role="listbox" aria-label="Hasil pencarian">
-              <span className="search-caption" role="status" aria-live="polite">{query ? `${results.length} materi ditemukan` : 'MULAI MENJELAJAH'}</span>
-              {results.map((lesson, index) => (
-                <button key={lesson.id} id={`search-result-${lesson.id}`} role="option" aria-selected={activeResult === index} className={`search-result ${activeResult === index ? 'active' : ''}`} onMouseEnter={() => setActiveResult(index)} onClick={() => openResult(lesson.id)}>
-                  <span className="search-result-icon">{completed.includes(lesson.id) ? <Check size={17} /> : <BookOpen size={17} />}</span>
-                  <span><strong>{lesson.title}</strong><small>Modul {lesson.moduleNumber} · {lesson.moduleTitle}</small></span><ChevronRight size={17} />
+              <span className="search-caption" role="status" aria-live="polite">{query ? `${results.length} hasil ditemukan` : 'MULAI MENJELAJAH'}</span>
+              {results.map((entry, index) => (
+                <button key={entry.id} id={`search-result-${entry.id}`} role="option" aria-selected={activeResult === index} className={`search-result ${activeResult === index ? 'active' : ''}`} onMouseEnter={() => setActiveResult(index)} onClick={() => openResult(entry.path)}>
+                  <span className="search-result-icon">{entry.kind === 'lesson' && entry.completed ? <Check size={17} /> : <BookOpen size={17} />}</span>
+                  <span><strong>{entry.title}</strong><small>{entry.meta}</small></span><ChevronRight size={17} />
                 </button>
               ))}
-              {results.length === 0 && <div className="empty-search"><Search size={28} /><p>Belum menemukan materi itu.</p><span>Coba kata kunci yang lebih sederhana.</span></div>}
+              {results.length === 0 && <div className="empty-search"><Search size={28} /><p>Belum menemukan materi atau halaman itu.</p><span>Coba kata kunci yang lebih sederhana.</span></div>}
             </div>
             <div className="search-footer"><span><kbd>↑↓</kbd> pilih</span><span><kbd>↵</kbd> buka</span><span><kbd>esc</kbd> tutup</span><span>{modules.length} modul · {allLessons.length} materi</span></div>
           </section>

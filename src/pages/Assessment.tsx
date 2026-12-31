@@ -57,7 +57,13 @@ export default function Assessment() {
         <div>
           <span className="eyebrow">JADWAL PENGULANGAN</span>
           <h2>{totalDue > 0 ? `${totalDue} soal menunggu diulang hari ini` : 'Belum ada soal yang jatuh tempo'}</h2>
-          <p>{totalDue > 0 ? 'Soal yang sudah kamu kerjakan dijadwalkan kembali. Jawab benar untuk memperpanjang interval; jawab salah untuk mengulang lebih cepat.' : 'Kerjakan uji modul terlebih dahulu. Setelah itu soal akan muncul kembali sesuai jadwal pengulangan.'}</p>
+          <p>{totalDue > 0
+            ? 'Soal yang sudah kamu kerjakan dijadwalkan kembali. Jawab benar untuk memperpanjang interval; jawab salah untuk mengulang lebih cepat.'
+            : attempted === 0
+              ? 'Kerjakan uji modul terlebih dahulu. Setelah itu soal akan muncul kembali sesuai jadwal pengulangan.'
+              : attempted < modules.length
+                ? 'Modul yang sudah diuji akan dijadwalkan kembali. Selesaikan modul lain untuk melengkapi jadwal pengulanganmu.'
+                : 'Semua modul sudah pernah diuji dan tidak ada soal yang jatuh tempo hari ini. Kembali lagi saat jadwal pengulangan tiba.'}</p>
         </div>
         {totalDue > 0 && (
           <div className="assessment-due-links">

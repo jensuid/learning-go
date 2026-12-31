@@ -395,6 +395,12 @@ kbd { font-size: 0.68rem; padding: 3px 6px; border-radius: 5px; border: 1px soli
 .lesson-snippet-head i { margin-left: auto; font-style: normal; font-size: 0.68rem; letter-spacing: 0.1em; color: var(--muted); }
 .lesson-snippet-note { margin: 0; padding: 14px 18px; font-size: 0.84rem; line-height: 1.65; color: var(--ink-soft); border-bottom: 1px solid var(--line); }
 .lesson-snippet pre { margin: 0; padding: 18px; background: var(--code-bg); color: #e4eee3; font-size: 0.78rem; line-height: 1.7; overflow-x: auto; }
+.lesson-related { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 0 0 36px; padding: 20px 22px; border-radius: var(--radius); background: var(--forest-soft); border: 1px solid var(--line); }
+.lesson-related p { margin-top: 5px; max-width: 580px; font-size: 0.86rem; line-height: 1.65; color: var(--ink-soft); }
+.lesson-related > a { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 0.84rem; font-weight: 700; color: var(--forest-ink); }
+@media (max-width: 600px) {
+  .lesson-related { flex-direction: column; align-items: flex-start; }
+}
 .code-runner-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 14px 10px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); color: rgba(233, 241, 225, 0.75); font-size: 0.76rem; }
 .code-runner-head > div:first-child { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .code-runner-head > div:first-child > i { font-style: normal; font-size: 0.64rem; letter-spacing: 0.12em; color: rgba(233, 241, 225, 0.6); margin-left: 8px; border-left: 1px solid rgba(255, 255, 255, 0.12); padding-left: 12px; }
@@ -996,6 +1002,10 @@ small { font-size: 0.75rem; }
 .assessment-empty { padding-block: 100px 130px; text-align: center; }
 .assessment-empty h1 { margin-top: 14px; font-size: clamp(2rem, 4vw, 3rem); }
 .assessment-empty .button { margin-top: 22px; }
+.assessment-empty p { margin-top: 14px; color: var(--muted); font-size: 0.9rem; line-height: 1.7; max-width: 520px; margin-inline: auto; }
+.assessment-empty-actions { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 22px; }
+.assessment-empty-actions .button { margin-top: 0; }
+.hero-actions .text-link, .why-hero-actions .text-link { min-height: 44px; padding: 0 4px; }
 
 @media (max-width: 960px) {
   .assessment-list { grid-template-columns: 1fr; }
