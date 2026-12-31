@@ -36,6 +36,8 @@ go run ./cmd/server -addr :8080 -dist ./dist
 - **Halaman materi**: penjelasan konsep, poin kunci, contoh kode yang dapat
   dijalankan langsung, blok Latihan di setiap materi, kuis dengan umpan balik,
   tandai selesai, simpan materi.
+- **Asesmen per modul**: 8 soal per modul (56 soal), skor tersimpan,
+  pembahasan, dan tombol “Ulangi yang salah”.
 - **Lab visual**: simulasi slice/backing array, pointer, scheduler goroutine,
   channel (unbuffered & buffered), dan perjalanan HTTP request.
 - **Playground**: editor kode Go (CodeMirror) dengan eksekusi melalui proxy
@@ -51,7 +53,7 @@ src/
   data/curriculum.ts     # seluruh konten 42 materi + kuis
   lib/progress.tsx       # context progres + localStorage
   components/            # layout, editor, code runner, simulasi
-  pages/                 # Home, Curriculum, Lesson, Lab, Playground
+  pages/                 # Home, Curriculum, Lesson, Assessment, Lab, Playground
 cmd/server/main.go       # server Go: aset statis + proxy execute
 ```
 

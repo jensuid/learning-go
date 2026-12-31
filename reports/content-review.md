@@ -30,6 +30,7 @@ Beberapa temuan sudah diperbaiki dan diverifikasi ulang:
 - Validasi ulang: **42/42 contoh lolos `go run` dengan output cocok (0 error, 0 mismatch)**; **42/42 juga lolos melalui API Go Playground**.
 - Label durasi di halaman materi diubah dari "menit baca" menjadi "estimasi ... menit"; angka materi di Home/Kurikulum kini dinamis.
 - Seluruh 37 materi kini memiliki blok **Latihan** yang ditampilkan khusus di halaman materi; 8 kuis hafalan diganti menjadi soal skenario/prediksi output (slice, pointer, testing, goroutine, channel, sync, JSON, database).
+- Ditambahkan **asesmen per modul**: 7 modul × 8 soal = **56 soal**, dengan skor, pembahasan, penyimpanan skor terbaik, dan mode "Ulangi yang salah" yang tidak menimpa skor uji penuh.
 - Statistik konten sekarang: 42 materi, **5.564 kata konten** (naik dari 1.851), total estimasi 1.047 menit. Kendala yang tersisa: sebagian topik masih lebih ringkas daripada konten ideal; contoh database dan Dockerfile bersifat statis dan membutuhkan proyek lokal.
 
 Temuan yang masih terbuka: kedalaman sebagian besar lesson lama masih 2 paragraf pendek, contoh `database` masih ilustrasi karena Playground tidak menyediakan database, kualitas kuis sebagian masih hafalan, dan beberapa topik lanjutan (mis. transaksi nyata, `errors.As` mendalam, `http.Client` retry) belum menjadi lesson praktik. Rekomendasi pengembangan lanjutan tetap berlaku.

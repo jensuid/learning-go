@@ -1,0 +1,188 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, RotateCcw, X } from 'lucide-react';
+import { modules } from '../data/curriculum';
+import { useProgress } from '../lib/progress';
+
+type Result = { correct: number; total: number; score: number; wrongIds: string[]; full: boolean };
+
+export default function AssessmentTest() {
+  const { moduleId } = useParams();
+  const module = modules.find((item) => item.id === moduleId);
+  const { assessments, saveAssessment } = useProgress();
+  const [questionIds, setQuestionIds] = useState<string[]>(module ? module.assessment.map((item) => item.id) : []);
+  const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [submitted, setSubmitted] = useState(false);
+  const [result, setResult] = useState<Result | null>(null);
+  const [practice, setPractice] = useState(false);
+
+  useEffect(() => {
+    if (!module) return;
+    setQuestionIds(module.assessment.map((item) => item.id));
+    setAnswers({});
+    setSubmitted(false);
+    setResult(null);
+    setPractice(false);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [moduleId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!module) {
+    return (
+      <div className="assessment-page page-width">
+        <div className="assessment-empty">
+          <span className="eyebrow">ASESMEN</span>
+          <h1>Modul tidak ditemukan.</h1>
+          <Link to="/asesmen" className="button button-primary"><ArrowLeft size={16} /> Kembali ke asesmen</Link>
+        </div>
+      </div>
+    );
+  }
+
+  const questions = questionIds
+    .map((id) => module.assessment.find((item) => item.id === id))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  const answered = questions.filter((item) => answers[item.id] !== undefined).length;
+  const allAnswered = questions.length > 0 && answered === questions.length;
+  const previousBest = assessments[module.id]?.bestScore ?? 0;
+  const bestScore = Math.max(previousBest, result?.full ? result.score : 0);
+  const isFullAttempt = !practice;
+
+  const submit = () => {
+    if (!allAnswered) return;
+    const correct = questions.filter((item) => answers[item.id] === item.answer).length;
+    const score = Math.round((correct / questions.length) * 100);
+    const wrongIds = questions.filter((item) => answers[item.id] !== item.answer).map((item) => item.id);
+    if (isFullAttempt) {
+      saveAssessment({ moduleId: module.id, correct, total: questions.length, score, wrongIds, at: new Date().toISOString() });
+    }
+    setResult({ correct, total: questions.length, score, wrongIds, full: isFullAttempt });
+    setSubmitted(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const retry = (ids: string[], asPractice: boolean) => {
+    setQuestionIds(ids);
+    setAnswers({});
+    setSubmitted(false);
+    setResult(null);
+    setPractice(asPractice);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const scoreMessage = result && result.score >= 80
+    ? 'Kuat. Pertahankan.'
+    : result && result.score >= 60
+      ? 'Cukup. Rapikan yang belum.'
+      : 'Perlu diulang.';
+
+  return (
+    <div className="assessment-test page-width">
+      <div className="assessment-test-top">
+        <Link to="/asesmen" className="assessment-back"><ArrowLeft size={16} /> Semua asesmen</Link>
+        <span className="assessment-test-meta">Modul {module.number} · {questions.length} soal</span>
+      </div>
+      <header className="assessment-test-head">
+        <span className="eyebrow">UJI MODUL {module.number}</span>
+        <h1>{module.title}</h1>
+        <p>Jawab semua soal, lalu tekan Kirim jawaban. Setelah dinilai, kamu bisa membaca pembahasan dan mengulang soal yang salah.</p>
+        {!submitted && (
+          <div className="assessment-progress-row">
+            <div className="progress-track"><i style={{ width: `${questions.length ? (answered / questions.length) * 100 : 0}%` }} /></div>
+            <span>{answered} / {questions.length} terjawab</span>
+          </div>
+        )}
+      </header>
+
+      {submitted && result && (
+        <section className="assessment-result" aria-live="polite">
+          <div className="assessment-result-score">
+            <span>Skor</span>
+            <strong>{result.score}<small>%</small></strong>
+          </div>
+          <div>
+            <span className="eyebrow">HASIL UJI</span>
+            <h2>{scoreMessage}</h2>
+            <p>{result.correct} dari {result.total} jawaban benar. {result.full ? `Skor terbaikmu ${bestScore}%.` : `Ini latihan soal yang salah; skor terbaik uji penuhmu ${previousBest}%.`}</p>
+            <div className="assessment-actions">
+              {result.wrongIds.length > 0 && (
+                <button className="button button-primary" onClick={() => retry(result.wrongIds, true)}>
+                  <RotateCcw size={16} /> Ulangi yang salah ({result.wrongIds.length})
+                </button>
+              )}
+              <button className="button button-ghost" onClick={() => retry(module.assessment.map((item) => item.id), false)}>
+                Ulangi semua
+              </button>
+              <Link to="/asesmen" className="button button-ghost">Semua modul</Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {submitted && (
+        <section className="assessment-review">
+          <div className="assessment-review-head">
+            <span className="eyebrow">PELAJARI LAGI</span>
+            <h2>Pembahasan jawaban</h2>
+            <p>Baca alasan di balik setiap jawaban. Gunakan tombol “Ulangi yang salah” untuk fokus pada celahmu.</p>
+          </div>
+        </section>
+      )}
+
+      <div className="assessment-questions">
+        {questions.map((question, index) => {
+          const chosen = answers[question.id];
+          const revealed = submitted;
+          const isCorrect = chosen === question.answer;
+          return (
+            <section className="assessment-question" key={question.id} aria-labelledby={`q-${question.id}`}>
+              <span className="assessment-question-number">Soal {index + 1}</span>
+              <h2 id={`q-${question.id}`}>{question.question}</h2>
+              <fieldset className="assessment-options">
+                <legend className="visually-hidden">Pilih satu jawaban</legend>
+                {question.options.map((option, optionIndex) => {
+                  const selected = chosen === optionIndex;
+                  const correct = optionIndex === question.answer;
+                  const wrong = revealed && selected && !correct;
+                  return (
+                    <label
+                      key={option}
+                      className={`assessment-option ${selected && !revealed ? 'chosen' : ''} ${revealed && correct ? 'correct' : ''} ${wrong ? 'wrong' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name={`answer-${question.id}`}
+                        checked={selected}
+                        onChange={() => { if (!submitted) setAnswers((current) => ({ ...current, [question.id]: optionIndex })); }}
+                        disabled={submitted}
+                      />
+                      <span className="assessment-option-letter">{String.fromCharCode(65 + optionIndex)}</span>
+                      <span className="assessment-option-text">{option}</span>
+                      {revealed && correct && <Check size={18} aria-hidden="true" />}
+                      {wrong && <X size={18} aria-hidden="true" />}
+                    </label>
+                  );
+                })}
+              </fieldset>
+              {revealed && (
+                <p className={`assessment-explanation ${isCorrect ? 'correct' : 'wrong'}`}>
+                  {isCorrect ? <CheckCircle2 size={16} /> : <X size={16} />}
+                  <span><strong>{isCorrect ? 'Benar.' : 'Belum tepat.'}</strong> {question.explanation}</span>
+                </p>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      {!submitted && (
+        <div className="assessment-submit">
+          <span>{allAnswered ? 'Semua soal sudah dijawab.' : `Jawab ${questions.length - answered} soal lagi untuk menilai.`}</span>
+          <button className="button button-primary button-large" onClick={submit} disabled={!allAnswered}>
+            Kirim jawaban <ArrowRight size={17} />
+          </button>
+        </div>
+      )}
+
+    </div>
+  );
+}

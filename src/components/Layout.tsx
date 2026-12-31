@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, Check, ChevronRight, FlaskConical, Home, Menu, Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronRight, ClipboardCheck, FlaskConical, Home, Menu, Search, X } from 'lucide-react';
 import Logo from './Logo';
 import { allLessons, modules } from '../data/curriculum';
 import { useProgress } from '../lib/progress';
@@ -9,6 +9,7 @@ import { useProgress } from '../lib/progress';
 const navItems = [
   { to: '/', label: 'Beranda', icon: Home },
   { to: '/kurikulum', label: 'Kurikulum', icon: BookOpen },
+  { to: '/asesmen', label: 'Asesmen', icon: ClipboardCheck },
   { to: '/playground', label: 'Playground', icon: FlaskConical },
 ];
 
@@ -142,7 +143,7 @@ export default function Layout() {
         <footer className="site-footer">
           <div className="footer-top">
             <div className="footer-intro"><Logo /><p>Ruang tenang untuk memahami Go.<br />Dari baris pertama hingga siap production.</p></div>
-            <div className="footer-links"><span>Belajar</span><Link to="/kurikulum">Kurikulum</Link><Link to="/playground">Playground</Link><Link to="/lab">Lab visual</Link></div>
+            <div className="footer-links"><span>Belajar</span><Link to="/kurikulum">Kurikulum</Link><Link to="/asesmen">Asesmen</Link><Link to="/playground">Playground</Link><Link to="/lab">Lab visual</Link></div>
             <div className="footer-links"><span>Referensi</span><a href="https://go.dev/doc/" target="_blank" rel="noreferrer">Dokumentasi Go ↗</a><a href="https://go.dev/doc/effective_go" target="_blank" rel="noreferrer">Effective Go ↗</a><a href="https://go.dev/ref/spec" target="_blank" rel="noreferrer">Language spec ↗</a></div>
             <div className="footer-note"><span className="eyebrow">PRINSIP KAMI</span><p>Paham alasannya.<br />Bukan sekadar menirunya.</p></div>
           </div>

@@ -14,6 +14,14 @@ export type Lesson = {
   snippetNote?: string;
 };
 
+export type AssessmentQuestion = {
+  id: string;
+  question: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+};
+
 export type Module = {
   id: string;
   number: string;
@@ -22,6 +30,7 @@ export type Module = {
   description: string;
   color: string;
   lessons: Lesson[];
+  assessment: AssessmentQuestion[];
 };
 
 const lesson = (
@@ -38,7 +47,9 @@ const lesson = (
   extra?: Pick<Lesson, 'snippet' | 'snippetTitle' | 'snippetNote'>,
 ): Lesson => ({ id, title, duration, description, content, code, output, keyPoints, quiz, type, ...extra });
 
-export const modules: Module[] = [
+const q = (id: string, question: string, options: string[], answer: number, explanation: string): AssessmentQuestion => ({ id, question, options, answer, explanation });
+
+const baseModules: Omit<Module, 'assessment'>[] = [
   {
     id: 'fondasi', number: '01', title: 'Fondasi yang kokoh', subtitle: 'Mulai berpikir dalam Go', color: '#5d806e',
     description: 'Kenali filosofi Go, bangun program pertama, dan pahami bagian-bagian dasar yang akan dipakai setiap hari.',
@@ -458,6 +469,84 @@ export const modules: Module[] = [
     ],
   },
 ];
+
+const assessments: Record<string, AssessmentQuestion[]> = {
+  fondasi: [
+    q('f1', 'Sebuah file Go ingin dijalankan sebagai program. Package apa yang wajib ada?', ['main', 'fmt', 'program'], 0, 'Program executable dimulai dari package main dan fungsi main.'),
+    q('f2', 'Apa zero value dari string dan int?', ['string kosong dan 0', 'nil dan 0', 'string kosong dan nil'], 0, 'Zero value string adalah "", int adalah 0.'),
+    q('f3', 'Apa output for i := 0; i < 3; i++ { if i == 1 { continue }; fmt.Print(i) }?', ['02', '012', '0 2'], 0, 'continue melewati i=1, sehingga hanya 0 dan 2 yang dicetak tanpa spasi.'),
+    q('f4', 'Fungsi mengikuti konvensi Go untuk hasil dan error. Apa yang biasanya dikembalikan saat gagal?', ['Nilai nol dan error', 'Hanya error tanpa nilai', 'Panic selalu'], 0, 'Konvensi: kembalikan zero value bersama error sebagai nilai terakhir.'),
+    q('f5', 'Perintah untuk memformat semua file Go di folder saat ini?', ['gofmt -w .', 'go vet ./...', 'go mod tidy'], 0, 'gofmt -w . menulis format standar ke file. go vet memeriksa masalah statis, go mod tidy merapikan dependensi.'),
+    q('f6', 'Dua fungsi dijadwalkan dengan defer. Dalam urutan apa keduanya dijalankan?', ['LIFO: yang terakhir dijadwalkan lebih dulu', 'FIFO: yang pertama lebih dulu', 'Selalu acak'], 0, 'defer dijalankan saat fungsi selesai dengan urutan LIFO.'),
+    q('f7', 'counter() mengembalikan closure yang menaikkan total. Jika next := counter() lalu next() dipanggil tiga kali, hasilnya?', ['1 2 3', '1 1 1', '0 1 2'], 0, 'Closure menangkap variabel total yang sama, jadi state bertambah setiap pemanggilan.'),
+    q('f8', 'Apa yang terjadi jika recover dipanggil di luar fungsi yang di-defer?', ['Menghentikan panic yang aktif', 'Tidak berefek; panic tetap berlanjut', 'Mengubah panic menjadi error'], 1, 'recover hanya efektif saat dipanggil langsung oleh fungsi yang di-defer. Di luar itu ia mengembalikan nil dan panic tetap berlanjut.'),
+  ],
+  data: [
+    q('d1', 'Apa output? a := []int{1, 2}; b := append(a, 3); b[0] = 9; fmt.Println(a)', ['[1 2]', '[9 2]', '[9 2 3]'], 0, 'a memiliki len=cap=2, sehingga append mengalokasikan array baru. b tidak lagi berbagi backing array dengan a.'),
+    q('d2', 'Map m berisi {"a": 0}. Apa output v, ok := m["a"]; fmt.Println(v, ok)?', ['0 true', '0 false', 'nil true'], 0, 'Kunci ada dengan nilai nol, sehingga ok true dan v 0.'),
+    q('d3', 'Method dengan value receiver mengubah field struct. Apa yang terjadi pada variabel pemanggil?', ['Nilai pemanggil berubah', 'Hanya salinan yang berubah', 'Terjadi compile error'], 1, 'Value receiver menerima salinan; perubahan tidak kembali ke pemanggil. Gunakan pointer receiver untuk mengubah nilai asli.'),
+    q('d4', 'Apa output p := new(int); fmt.Println(*p)?', ['0', 'nil', 'alamat memori'], 0, 'new(int) mengalokasikan int berisi zero value 0 dan mengembalikan pointer ke sana.'),
+    q('d5', 'Cara paling andal memeriksa error sentinel yang dibungkus dengan %w?', ['errors.Is(err, ErrX)', 'Membandingkan string error', 'err == ErrX selalu cukup'], 0, 'errors.Is menelusuri rantai pembungkusan, sedangkan perbandingan langsung gagal setelah error dibungkus.'),
+    q('d6', 'Apa tujuan errors.As(err, &target)?', ['Mencari error bertipe tertentu di rantai dan menyalinnya ke target', 'Mengubah error menjadi string', 'Menghentikan program saat error'], 0, 'errors.As mencari error yang cocok dengan tipe target dan memungkinkan pemanggil membaca field-nya.'),
+    q('d7', 'Apa nilai len("é") dan utf8.RuneCountInString("é")?', ['2 dan 1', '1 dan 1', '1 dan 2'], 0, 'é memakai 2 byte UTF-8 tetapi hanya 1 rune.'),
+    q('d8', 'Dua goroutine menulis ke map yang sama tanpa sinkronisasi. Apa risikonya?', ['Data race dan kemungkinan panic', 'Tidak ada risiko karena map thread-safe', 'Go otomatis memberikan mutex'], 0, 'Map Go tidak aman ditulis bersamaan; lindungi dengan mutex atau gunakan pola sinkronisasi lain.'),
+  ],
+  aplikasi: [
+    q('a1', 'Package lain mengimpor package-mu. Identifier mana yang dapat diakses?', ['Yang diawali huruf besar', 'Yang diawali huruf kecil', 'Semua identifier'], 0, 'Huruf awal kapital berarti diekspor; huruf kecil tetap privat pada package.'),
+    q('a2', 'Sebuah tipe memiliki semua method yang diminta interface. Apa yang perlu ditulis agar tipe memenuhi interface?', ['Deklarasi implements', 'Tidak perlu apa-apa; implementasinya implisit', 'Impor interface'], 1, 'Implementasi interface di Go bersifat implisit berdasarkan method set.'),
+    q('a3', 'Fungsi hanya perlu membaca byte dari sumber data. Interface paling tepat?', ['io.Reader', 'io.Writer', 'context.Context'], 0, 'io.Reader adalah kontrak satu method Read untuk membaca data.'),
+    q('a4', 'Struct Artikel menyematkan Penulis yang memiliki method Sapa(). Apa yang tersedia di Artikel?', ['Artikel.Sapa()', 'Hanya field Penulis', 'Tidak ada method yang dipromosikan'], 0, 'Embedding mempromosikan method tipe yang disematkan, sehingga Artikel.Sapa() dapat dipanggil.'),
+    q('a5', 'x bertipe any berisi int. Apa hasil v, ok := x.(string)?', ['"" dan false', '0 dan false', 'panic selalu'], 0, 'Type assertion dengan bentuk ok menghasilkan zero value string dan false saat tipe tidak cocok.'),
+    q('a6', 'Constraint ~int | ~float64 menerima tipe apa saja?', ['int, float64, dan tipe turunannya', 'Hanya int dan float64 persis', 'Semua tipe'], 0, 'Tanda ~ memasukkan tipe dengan underlying type int atau float64.'),
+    q('a7', 'Fungsi menerima io.Reader. Mana yang dapat dikirim?', ['strings.NewReader, file, dan body HTTP', 'Hanya file', 'Hanya string'], 0, 'Semua sumber data tersebut memenuhi kontrak io.Reader.'),
+    q('a8', 'Perintah untuk menjalankan semua test package?', ['go test ./...', 'go run ./...', 'go vet ./...'], 0, 'go test mengompilasi dan menjalankan semua test; go run hanya menjalankan program.'),
+  ],
+  concurrency: [
+    q('c1', 'main memulai goroutine lalu langsung kembali. Bagaimana cara memastikan pekerjaan selesai?', ['WaitGroup.Wait atau menerima hasil dari channel', 'Menambah time.Sleep', 'Tidak perlu; runtime menunggu'], 0, 'main tidak menunggu goroutine otomatis. Gunakan WaitGroup atau channel sebagai sinkronisasi.'),
+    q('c2', 'Pengiriman ke channel unbuffered selesai ketika…', ['Ada penerima yang siap', 'Langsung selalu', 'Channel ditutup'], 0, 'Channel unbuffered melakukan rendezvous: pengirim dan penerima bertemu.'),
+    q('c3', 'Setelah channel ditutup, apa hasil v, ok := <-ch?', ['zero value dan ok false', 'nil dan ok true', 'panic'], 0, 'Menerima dari channel tertutup mengembalikan zero value tipe dan ok false.'),
+    q('c4', 'select memiliki case channel dan default; tidak ada case siap. Apa yang terjadi?', ['default dijalankan', 'select menunggu selamanya', 'program panic'], 0, 'default membuat select non-blocking sehingga dijalankan saat tidak ada case siap.'),
+    q('c5', 'Kapan wg.Add harus dipanggil?', ['Sebelum goroutine dimulai', 'Di dalam goroutine', 'Setelah wg.Wait'], 0, 'Add harus selesai sebelum goroutine mulai agar Wait tidak berjalan lebih awal.'),
+    q('c6', 'Mengapa Mutex tidak boleh disalin setelah dipakai?', ['State lock ikut tersalin dan sinkronisasi rusak', 'Mutex berisi pointer ke database', 'Compiler melarang semua struct berisi mutex'], 0, 'Menyalin mutex yang sudah dipakai menyalin state internal; gunakan pointer receiver atau pointer ke struct.'),
+    q('c7', 'Apa guna context.WithTimeout?', ['Membatalkan operasi saat deadline lewat', 'Menambah jumlah goroutine', 'Mengunci map'], 0, 'Context membawa deadline dan sinyal pembatalan yang dapat dipantau operasi.'),
+    q('c8', 'ch := make(chan int, 1); ch <- 1; ch <- 2 tanpa penerima. Apa yang terjadi?', ['Pengiriman kedua memblokir', 'Kedua pengiriman langsung selesai', 'Panic karena channel penuh'], 0, 'Buffer berkapasitas 1 sudah terisi; pengiriman kedua menunggu sampai ada yang menerima.'),
+  ],
+  web: [
+    q('w1', 'Status code paling tepat untuk pembuatan resource yang berhasil?', ['201 Created', '200 OK', '204 No Content'], 0, '201 Created menyatakan resource baru berhasil dibuat; 200 untuk sukses umum dan 204 untuk tanpa body.'),
+    q('w2', 'Apa yang wajib dilakukan setelah client.Do berhasil?', ['Menutup resp.Body setelah selesai', 'Menutup channel request', 'Menghapus client'], 0, 'Body harus ditutup agar koneksi dapat digunakan ulang dan resource dilepaskan.'),
+    q('w3', 'Operasi HTTP mana yang paling aman diulang otomatis saat gagal sementara?', ['GET', 'POST transfer uang', 'Semua operasi selalu aman diulang'], 0, 'GET bersifat idempoten. POST yang mengubah state membutuhkan idempotency key atau penanganan khusus.'),
+    q('w4', 'Bentuk umum middleware HTTP?', ['func(http.Handler) http.Handler', 'func(error) string', 'func() chan http.Request'], 0, 'Middleware menerima handler berikutnya dan mengembalikan handler baru.'),
+    q('w5', 'Decode JSON ke struct: field yang tidak dikenal secara default?', ['Diabaikan', 'Menyebabkan error', 'Disimpan di field Error'], 0, 'Decoder mengabaikan field yang tidak dikenal. Gunakan DisallowUnknownFields untuk menolaknya.'),
+    q('w6', 'Field struct dengan nama huruf kecil saat json.Marshal?', ['Diabaikan', 'Ditampilkan dengan nama sama', 'Otomatis diekspor'], 0, 'encoding/json hanya memproses field yang diekspor.'),
+    q('w7', '*sql.DB sebaiknya…', ['Dibuat sekali dan dibagikan sebagai pool', 'Dibuka dan ditutup setiap query', 'Dibuat per handler'], 0, '*sql.DB adalah handle pool berumur panjang yang aman dipakai bersama goroutine.'),
+    q('w8', 'Route GET /users/{id}; bagaimana membaca id di handler?', ['r.PathValue("id")', 'r.URL.Query().Get("id")', 'r.Method'], 0, 'PathValue membaca parameter path; Query().Get membaca query string.'),
+  ],
+  production: [
+    q('p1', 'Arah dependensi yang sehat dalam struktur proyek?', ['Domain tidak bergantung pada HTTP/database; adapter bergantung ke domain', 'Domain mengimpor handler HTTP', 'Semua package saling mengimpor'], 0, 'Domain menyimpan aturan bisnis dan tidak boleh bergantung pada detail transport atau penyimpanan.'),
+    q('p2', 'Mengapa build dengan CGO_ENABLED=0 berguna untuk layanan HTTP?', ['Binary portabel tanpa dependensi C', 'Membuat database lebih cepat', 'Menghapus kebutuhan test'], 0, 'Tanpa CGO, binary tidak memerlukan library C di image atau host tujuan.'),
+    q('p3', 'Apa perbedaan readiness dan liveness?', ['Readiness menandakan siap menerima traffic; liveness menandakan proses hidup', 'Keduanya sama', 'Readiness hanya untuk database'], 0, 'Readiness mengatur apakah instance menerima traffic; liveness memicu restart jika proses macet.'),
+    q('p4', 'Urutan graceful shutdown yang benar?', ['Berhenti menerima koneksi baru, tunggu request aktif, lalu selesai', 'Matikan semua koneksi seketika', 'Hentikan database sebelum request berhenti'], 0, 'Server berhenti menerima koneksi baru lalu menunggu request aktif selesai atau timeout.'),
+    q('p5', 'Mengapa log terstruktur lebih berguna daripada teks bebas?', ['Field dapat difilter dan dianalisis mesin', 'Lebih pendek selalu', 'Tidak perlu level log'], 0, 'Log terstruktur menyimpan field sebagai pasangan kunci-nilai yang mudah dicari dan diproses.'),
+    q('p6', 'Perintah menjalankan benchmark?', ['go test -bench=.', 'go run -bench', 'go vet -bench'], 0, 'Benchmark dijalankan oleh go test dengan flag -bench; go run tidak menjalankan benchmark.'),
+    q('p7', 'Apa fungsi pprof?', ['Membuat profil CPU/memori/blocking untuk menemukan hotspot', 'Menjalankan test otomatis', 'Memformat kode'], 0, 'pprof menganalisis profil untuk menemukan bagian kode yang mahal.'),
+    q('p8', 'Keuntungan Dockerfile multi-stage?', ['Image akhir lebih kecil tanpa toolchain build', 'Menghapus kebutuhan binary', 'Menjalankan Go tanpa runtime'], 0, 'Tahap build dikompilasi lalu dibuang; image akhir hanya membawa binary dan dependensi runtime.'),
+  ],
+  proyek: [
+    q('r1', 'Mengapa menulis file lewat temp + rename lebih aman?', ['Perubahan atomik; file lama tidak setengah tertulis', 'JSON menjadi lebih kecil', 'Menghindari error JSON'], 0, 'Rename pada filesystem yang sama bersifat atomik sehingga crash tidak meninggalkan file setengah jadi.'),
+    q('r2', 'Apa fungsi json.MarshalIndent?', ['Menghasilkan JSON terformat untuk dibaca manusia', 'Mengenkripsi JSON', 'Mengubah JSON menjadi map'], 0, 'MarshalIndent menambahkan indentasi sehingga JSON mudah dibaca.'),
+    q('r3', 'Apa fungsi flag.FlagSet?', ['Mendefinisikan dan mem-parsing argumen CLI', 'Membaca file JSON', 'Menjalankan goroutine'], 0, 'FlagSet mengelola definisi flag dan mem-parsing argumen menjadi nilai.'),
+    q('r4', 'Pada worker pool, siapa yang menutup channel jobs?', ['Produsen setelah semua job dikirim', 'Setiap worker', 'Tidak perlu ditutup'], 0, 'Produsen tahu kapan semua job sudah dikirim, sehingga dialah yang menutup jobs.'),
+    q('r5', 'Kapan channel hasil ditutup pada worker pool?', ['Setelah wg.Wait(), oleh main', 'Di dalam setiap worker', 'Sebelum worker mulai'], 0, 'Menutup hasil setelah semua worker selesai memastikan range di main berhenti pada waktu yang tepat.'),
+    q('r6', 'Apa gunanya select pada ctx.Done() di worker?', ['Menghentikan pekerjaan saat context dibatalkan', 'Menambah buffer channel', 'Mengunci map'], 0, 'Context memberi jalur pembatalan agar worker tidak terus bekerja saat hasil tidak dibutuhkan.'),
+    q('r7', 'Status yang tepat saat URL shortener berhasil membuat kode?', ['201 Created', '302 Found', '404 Not Found'], 0, '201 menandakan resource baru berhasil dibuat; 302 dipakai untuk redirect.'),
+    q('r8', 'Mengapa map pada handler HTTP perlu mutex?', ['Handler dilayani concurrent dan menulis map tanpa sinkronisasi menyebabkan data race', 'Agar JSON valid', 'Agar redirect lebih cepat'], 0, 'Server melayani request di goroutine berbeda; map perlu dilindungi saat diakses bersamaan.'),
+  ],
+};
+
+export const modules: Module[] = baseModules.map((module) => ({
+  ...module,
+  assessment: assessments[module.id] ?? [],
+}));
 
 export const allLessons = modules.flatMap((module) => module.lessons.map((item) => ({ ...item, moduleId: module.id, moduleTitle: module.title, moduleNumber: module.number })));
 

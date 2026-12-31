@@ -11,11 +11,26 @@ type StoredProgress = {
   lastVisit: string;
   minutes: number;
   quizAnswers: Record<string, number>;
+  assessments: Record<string, AssessmentRecord>;
+};
+
+export type AssessmentResult = {
+  moduleId: string;
+  correct: number;
+  total: number;
+  score: number;
+  wrongIds: string[];
+  at: string;
+};
+
+type AssessmentRecord = AssessmentResult & {
+  attempts: number;
+  bestScore: number;
 };
 
 const initialProgress: StoredProgress = {
   completed: [], bookmarks: [], lastLesson: 'hello-go', streak: 1,
-  lastVisit: '', minutes: 0, quizAnswers: {},
+  lastVisit: '', minutes: 0, quizAnswers: {}, assessments: {},
 };
 
 function localDate(date = new Date()) {
@@ -39,6 +54,7 @@ type ProgressContextValue = StoredProgress & {
   toggleBookmark: (id: string) => void;
   setLastLesson: (id: string) => void;
   answerQuiz: (id: string, answer: number) => void;
+  saveAssessment: (result: AssessmentResult) => void;
   resetProgress: () => void;
 };
 
@@ -82,9 +98,20 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const answerQuiz = useCallback((id: string, answer: number) => {
     setProgress((current) => ({ ...current, quizAnswers: { ...current.quizAnswers, [id]: answer } }));
   }, []);
+  const saveAssessment = useCallback((result: AssessmentResult) => {
+    setProgress((current) => {
+      const previous = current.assessments[result.moduleId];
+      const record: AssessmentRecord = {
+        ...result,
+        attempts: (previous?.attempts ?? 0) + 1,
+        bestScore: Math.max(previous?.bestScore ?? 0, result.score),
+      };
+      return { ...current, assessments: { ...current.assessments, [result.moduleId]: record } };
+    });
+  }, []);
   const resetProgress = useCallback(() => setProgress({ ...initialProgress, lastVisit: localDate() }), []);
 
-  const value = useMemo(() => ({ ...progress, toggleComplete, toggleBookmark, setLastLesson, answerQuiz, resetProgress }), [progress, toggleComplete, toggleBookmark, setLastLesson, answerQuiz, resetProgress]);
+  const value = useMemo(() => ({ ...progress, toggleComplete, toggleBookmark, setLastLesson, answerQuiz, saveAssessment, resetProgress }), [progress, toggleComplete, toggleBookmark, setLastLesson, answerQuiz, saveAssessment, resetProgress]);
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }
 
