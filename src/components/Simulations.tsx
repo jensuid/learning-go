@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Box, Check, ChevronRight, CircleDot, Clock3, Database, Mail, MemoryStick, Pause, Play, Plus, RotateCcw, Server, Zap } from 'lucide-react';
 
 function SimHeader({ title, subtitle }: { title: string; subtitle: string }) {
-  return <div className="sim-header"><div><span className="eyebrow">SIMULASI INTERAKTIF</span><h3>{title}</h3><p>{subtitle}</p></div><span className="sim-live"><i /> LIVE MODEL</span></div>;
+  return <div className="sim-header"><div><span className="eyebrow">SIMULASI INTERAKTIF</span><h2>{title}</h2><p>{subtitle}</p></div><span className="sim-live"><i /> LIVE MODEL</span></div>;
 }
 
 export function SliceSimulation({ embedded = false }: { embedded?: boolean }) {
@@ -72,29 +72,34 @@ export function GoroutineSimulation({ embedded = false }: { embedded?: boolean }
   const [running, setRunning] = useState(false);
   const [tick, setTick] = useState(0);
   const [thread, setThread] = useState(0);
+  const [activeTask, setActiveTask] = useState<number | null>(null);
+  const progressRef = useRef(progress);
+  useEffect(() => { progressRef.current = progress; }, [progress]);
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => {
       setTick((value) => value + 1);
       setThread((value) => (value + 1) % 2);
-      setProgress((current) => {
-        const active = current.findIndex((value, index) => value < tasks[index].duration);
-        if (active === -1) return current;
-        return current.map((value, index) => index === active ? value + 1 : value);
-      });
+      const unfinished = progressRef.current
+        .map((value, index) => value < tasks[index].duration ? index : -1)
+        .filter((index) => index >= 0);
+      if (unfinished.length === 0) return;
+      const chosen = unfinished[Math.floor(Math.random() * unfinished.length)];
+      setActiveTask(chosen);
+      setProgress((current) => current.map((value, index) => index === chosen ? value + 1 : value));
     }, 650);
     return () => window.clearInterval(timer);
   }, [running]);
   useEffect(() => {
     if (running && progress.every((value, index) => value >= tasks[index].duration)) setRunning(false);
   }, [progress, running]);
-  const reset = () => { setRunning(false); setProgress([0, 0, 0]); setTick(0); };
+  const reset = () => { setRunning(false); setProgress([0, 0, 0]); setTick(0); setActiveTask(null); };
   const complete = progress.every((value, index) => value >= tasks[index].duration);
   return (
     <div className={`simulation ${embedded ? 'embedded' : ''}`}>
       <SimHeader title="Di dalam Go scheduler" subtitle="Tiga goroutine, dua thread. Amati runtime membagi pekerjaan selangkah demi selangkah." />
       <div className="scheduler-workbench">
-        <div className="scheduler-tasks">{tasks.map((task, index) => { const Icon = task.icon; const done = progress[index] >= task.duration; const active = running && progress.findIndex((v, i) => v < tasks[i].duration) === index; return <div className={`scheduler-task ${active ? 'active' : ''} ${done ? 'done' : ''}`} key={task.id}><span className="task-icon"><Icon size={18} /></span><div><strong>go task{task.id}()</strong><small>{task.label}</small><div className="task-progress"><i style={{ width: `${(progress[index] / task.duration) * 100}%`, background: task.color }} /></div></div><span className="task-state">{done ? <Check size={15} /> : active ? <Zap size={15} /> : <Clock3 size={15} />}{done ? 'selesai' : active ? 'berjalan' : 'menunggu'}</span></div>; })}</div>
+        <div className="scheduler-tasks">{tasks.map((task, index) => { const Icon = task.icon; const done = progress[index] >= task.duration; const active = running && activeTask === index && !done; return <div className={`scheduler-task ${active ? 'active' : ''} ${done ? 'done' : ''}`} key={task.id}><span className="task-icon"><Icon size={18} /></span><div><strong>go task{task.id}()</strong><small>{task.label}</small><div className="task-progress"><i style={{ width: `${(progress[index] / task.duration) * 100}%`, background: task.color }} /></div></div><span className="task-state">{done ? <Check size={15} /> : active ? <Zap size={15} /> : <Clock3 size={15} />}{done ? 'selesai' : active ? 'berjalan' : 'menunggu'}</span></div>; })}</div>
         <div className="scheduler-engine"><div className="engine-ring"><span>Go</span><small>scheduler</small></div><div className="thread-row"><span className={running && thread === 0 ? 'running' : ''}>M0<small>OS thread</small></span><span className={running && thread === 1 ? 'running' : ''}>M1<small>OS thread</small></span></div></div>
       </div>
       <div className="sim-explanation"><span className="insight-icon">i</span><p>{complete ? `Semua goroutine selesai dalam ${tick} langkah simulasi. Program nyata tetap membutuhkan WaitGroup agar main menunggu.` : running ? `Langkah ${tick}: scheduler memilih goroutine yang siap dijalankan. Urutan aktual dapat berbeda setiap eksekusi.` : 'Goroutine bukan thread. Runtime Go menjadwalkan banyak goroutine ke thread OS yang lebih sedikit.'}</p></div>
@@ -112,7 +117,7 @@ export function ChannelSimulation({ embedded = false }: { embedded?: boolean }) 
   return (
     <div className={`simulation ${embedded ? 'embedded' : ''}`}>
       <SimHeader title="Channel: bertemu di tengah" subtitle="Kirim pesan antar goroutine dan lihat perbedaan channel unbuffered dan buffered." />
-      <div className="channel-mode"><button className={!buffered ? 'active' : ''} onClick={() => { setBuffered(false); reset(); }}>Unbuffered</button><button className={buffered ? 'active' : ''} onClick={() => { setBuffered(true); reset(); }}>Buffered · cap 1</button></div>
+      <div className="channel-mode" role="group" aria-label="Jenis channel"><button className={!buffered ? 'active' : ''} onClick={() => { setBuffered(false); reset(); }} aria-pressed={!buffered}>Unbuffered</button><button className={buffered ? 'active' : ''} onClick={() => { setBuffered(true); reset(); }} aria-pressed={buffered}>Buffered · cap 1</button></div>
       <div className="channel-workbench"><div className={`channel-endpoint ${animating ? 'sending' : ''}`}><span className="go-symbol">go</span><strong>Producer</strong><small>ch ← "halo"</small></div><div className={`channel-pipe ${animating ? 'transmitting' : ''} ${sent ? 'received' : ''}`}><div className="pipe-line"><i /><i /><i /></div><span className="channel-message">halo</span><div className="pipe-label">chan string{buffered && <small>1 slot tersedia</small>}</div></div><div className={`channel-endpoint ${sent ? 'has-message' : ''}`}><span className="go-symbol">go</span><strong>Receiver</strong><small>msg := ←ch</small>{sent && <span className="received-badge"><Check size={12} /> "halo"</span>}</div></div>
       <div className="sim-explanation"><span className="insight-icon">i</span><p>{sent ? buffered ? 'Pesan masuk ke buffer lalu diterima. Pengirim dapat melanjutkan tanpa menunggu rendezvous.' : 'Pengirim dan penerima bertemu. Transfer nilai selesai, keduanya dapat melanjutkan.' : buffered ? 'Dengan satu slot buffer, pengiriman pertama tidak harus menunggu penerima siap.' : 'Tanpa buffer, pengirim memblokir sampai penerima siap. Ini disebut rendezvous.'}</p></div>
       <div className="sim-controls"><button className="button button-primary button-small" onClick={send} disabled={animating}><Play size={15} fill="currentColor" /> Kirim "halo"</button><button className="button button-ghost button-small" onClick={reset}><RotateCcw size={15} /> Reset</button><span>{sent ? 'Pesan diterima ✓' : animating ? 'Pesan berpindah…' : 'Menunggu pengiriman'}</span></div>

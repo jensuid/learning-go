@@ -18,6 +18,13 @@ const initialProgress: StoredProgress = {
   lastVisit: '', minutes: 0, quizAnswers: {},
 };
 
+function localDate(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function readProgress(): StoredProgress {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -41,10 +48,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<StoredProgress>(readProgress);
 
   useEffect(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localDate();
     setProgress((current) => {
       if (current.lastVisit === today) return current;
-      const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+      const yesterday = localDate(new Date(Date.now() - 86_400_000));
       return { ...current, lastVisit: today, streak: current.lastVisit === yesterday ? current.streak + 1 : 1 };
     });
     const interval = window.setInterval(() => {
@@ -75,7 +82,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const answerQuiz = useCallback((id: string, answer: number) => {
     setProgress((current) => ({ ...current, quizAnswers: { ...current.quizAnswers, [id]: answer } }));
   }, []);
-  const resetProgress = useCallback(() => setProgress({ ...initialProgress, lastVisit: new Date().toISOString().slice(0, 10) }), []);
+  const resetProgress = useCallback(() => setProgress({ ...initialProgress, lastVisit: localDate() }), []);
 
   const value = useMemo(() => ({ ...progress, toggleComplete, toggleBookmark, setLastLesson, answerQuiz, resetProgress }), [progress, toggleComplete, toggleBookmark, setLastLesson, answerQuiz, resetProgress]);
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

@@ -17,7 +17,7 @@ export default function HeroDiagram() {
       <div className="visual-orbit orbit-one" /><div className="visual-orbit orbit-two" />
       <div className="mental-card">
         <div className="mental-card-header"><span><i /> SIMULASI LANGSUNG</span><button onClick={() => setPlaying(!playing)} aria-label={playing ? 'Jeda simulasi' : 'Putar simulasi'}>{playing ? <Pause size={14} /> : <Play size={14} />}</button></div>
-        <div className="mental-title"><span>MENTAL MODEL · 04</span><h3>Banyak pekerjaan.<br />Satu orkestrasi.</h3></div>
+        <div className="mental-title"><span>MENTAL MODEL · 04</span><h2>Banyak pekerjaan.<br />Satu orkestrasi.</h2></div>
         <div className="scheduler-diagram">
           <div className="goroutine-list">
             {tasks.map((task, index) => <div key={task} className={`goroutine-node ${active === index ? 'active' : ''}`}><span className="go-symbol">go</span><span>{task}<small>goroutine {index + 1}</small></span><i /></div>)}

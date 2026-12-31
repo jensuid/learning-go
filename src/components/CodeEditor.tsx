@@ -15,5 +15,5 @@ const theme = EditorView.theme({
 }, { dark: true });
 
 export default function CodeEditor({ value, onChange, minHeight = '320px' }: { value: string; onChange?: (value: string) => void; minHeight?: string }) {
-  return <CodeMirror value={value} onChange={onChange} extensions={[go(), theme]} theme="dark" minHeight={minHeight} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true, autocompletion: true }} />;
+  return <CodeMirror value={value} onChange={onChange} extensions={[go(), theme, EditorView.contentAttributes.of({ 'aria-label': 'Editor kode Go' })]} theme="dark" minHeight={minHeight} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true, autocompletion: true }} />;
 }
