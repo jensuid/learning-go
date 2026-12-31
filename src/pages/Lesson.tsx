@@ -133,6 +133,14 @@ export default function LessonPage() {
 
           <CodeRunner initialCode={lesson.code} />
 
+          {lesson.snippet && (
+            <section className="lesson-snippet">
+              <div className="lesson-snippet-head"><Code2 size={15} /><span>{lesson.snippetTitle ?? 'Contoh tambahan'}</span><i>STATIC</i></div>
+              {lesson.snippetNote && <p className="lesson-snippet-note">{lesson.snippetNote}</p>}
+              <pre>{lesson.snippet}</pre>
+            </section>
+          )}
+
           {Simulation && (
             <section className="lesson-simulation">
               <div className="lesson-sim-heading"><span className="eyebrow"><FlaskConical size={14} /> LAB VISUAL</span><p>Jangan cuma membayangkan—gerakkan dan amati modelnya.</p></div>

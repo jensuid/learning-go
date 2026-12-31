@@ -25,11 +25,12 @@ Beberapa temuan sudah diperbaiki dan diverifikasi ulang:
 - `skOR` → `skor`; klaim "variabel tidak digunakan ditolak" sekarang menyebutkan variabel lokal dan pengecualian variabel tingkat package; "di-roll forward" → "dimajukan (roll forward)"; "standard library" → "pustaka standar Go"; pertanyaan kuis channel diperbaiki.
 - Contoh `goroutines` sekarang memakai `sync.WaitGroup` (bukan `time.Sleep` untuk menunggu) dan output-nya deterministik: `kedua goroutine selesai` lalu `main selesai`.
 - Kurikulum diperluas dari 30 menjadi **37 materi**: ditambah `toolchain`, `defer-panic-recover`, `closures`, `strings-runes`, `embedding-assert`, `io-readers`, dan `http-client`.
+- Selanjutnya diperluas menjadi **39 materi** dengan `errors-advanced` (`errors.As`/`errors.Join`) dan `http-retry` (retry/backoff/context). Blok kode statis ditambahkan untuk contoh `database/sql` yang nyata, struktur proyek, dan Dockerfile multi-stage karena ketiganya tidak dapat dijalankan di Playground.
 - Contoh yang tidak mempraktikkan topik diperbaiki: `testing` kini berisi `TestTotal` table-driven; `http-server` memakai `httptest`; `rest-project` menjalankan routing + handler JSON lewat `httptest`; `performance` berisi `BenchmarkTotal`; `cli-project` memakai `flag.FlagSet`; `observability` memakai `slog` dengan output deterministik; `deployment` memanggil `Shutdown`; `capstone` menjalankan POST /catatan lengkap dengan validasi.
-- Validasi ulang: **37/37 contoh lolos `go run` dengan output cocok (0 error, 0 mismatch)**; **37/37 juga lolos melalui API Go Playground** (4 timeout sementara berhasil saat diulang).
+- Validasi ulang: **39/39 contoh lolos `go run` dengan output cocok (0 error, 0 mismatch)**; **39/39 juga lolos melalui API Go Playground**.
 - Label durasi di halaman materi diubah dari "menit baca" menjadi "estimasi ... menit"; angka materi di Home/Kurikulum kini dinamis.
 - Seluruh 37 materi kini memiliki blok **Latihan** yang ditampilkan khusus di halaman materi; 8 kuis hafalan diganti menjadi soal skenario/prediksi output (slice, pointer, testing, goroutine, channel, sync, JSON, database).
-- Statistik konten sekarang: 37 materi, **4.817 kata konten** (naik dari 1.851), total estimasi 887 menit. Kendala yang tersisa: sebagian topik masih lebih ringkas daripada konten ideal dan `database` tetap ilustrasi.
+- Statistik konten sekarang: 39 materi, **5.086 kata konten** (naik dari 1.851), total estimasi 937 menit. Kendala yang tersisa: sebagian topik masih lebih ringkas daripada konten ideal; contoh database dan Dockerfile bersifat statis dan membutuhkan proyek lokal.
 
 Temuan yang masih terbuka: kedalaman sebagian besar lesson lama masih 2 paragraf pendek, contoh `database` masih ilustrasi karena Playground tidak menyediakan database, kualitas kuis sebagian masih hafalan, dan beberapa topik lanjutan (mis. transaksi nyata, `errors.As` mendalam, `http.Client` retry) belum menjadi lesson praktik. Rekomendasi pengembangan lanjutan tetap berlaku.
 
