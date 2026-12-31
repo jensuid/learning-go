@@ -46,6 +46,8 @@ go run ./cmd/server -addr :8080 -dist ./dist
 - **Progres**: jumlah materi selesai, menit fokus, streak harian, materi
   terakhir — disimpan di `localStorage`.
 - **Pencarian**: pintasan `Ctrl/⌘ + K`.
+- **Pengaturan tampilan**: tema terang/gelap dan ukuran teks kecil/normal/besar;
+  preferensi tersimpan di browser dan mengikuti preferensi sistem saat pertama dibuka.
 
 ## Struktur
 

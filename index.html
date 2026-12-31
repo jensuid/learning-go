@@ -10,6 +10,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
     <title>RuangGo — Paham Go, bukan sekadar bisa</title>
+    <script>
+      try {
+        var theme = localStorage.getItem('ruanggo-theme');
+        if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+        var font = localStorage.getItem('ruanggo-font');
+        if (font === 'small' || font === 'normal' || font === 'large') {
+          document.documentElement.dataset.font = font;
+        }
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
