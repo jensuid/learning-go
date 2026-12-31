@@ -42,8 +42,9 @@ go run ./cmd/server -addr :8080 -dist ./dist
 - **Spaced repetition**: setiap soal yang dikerjakan dijadwalkan ulang
   (1 → 3 → 7 → ... hari); hub menampilkan soal jatuh tempo dan mode review
   `?review=due`.
-- **Proyek multi-file**: halaman `/proyek` berisi dua starter—Layanan Catatan
-  (in-memory) dan Catatan + SQLite (`database/sql` + `modernc.org/sqlite`)—
+- **Proyek multi-file**: halaman `/proyek` berisi tiga starter—Layanan Catatan
+  (in-memory), Catatan + SQLite (`database/sql` + `modernc.org/sqlite`), dan
+  Worker Pool (concurrency + test race)—
   masing-masing dengan `cmd/`, `internal/domain`, `internal/repository`,
   `internal/httpapi`, unduhan ZIP, pratinjau per file, dan checklist lokal.
 - **Lab visual**: simulasi slice/backing array, pointer, scheduler goroutine,
