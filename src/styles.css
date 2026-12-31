@@ -662,6 +662,9 @@ kbd { font-size: 0.68rem; padding: 3px 6px; border-radius: 5px; border: 1px soli
 .lesson-lead { margin-top: 14px; font-size: 1.06rem; line-height: 1.7; color: var(--muted); max-width: 660px; }
 .lesson-body { padding-top: 32px; }
 .lesson-body > p { margin-top: 16px; font-size: 1.03rem; line-height: 1.85; color: var(--ink-soft); max-width: 720px; }
+.lesson-exercise { margin-top: 24px; padding: 18px 20px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line-strong); border-left: 3px solid #8eae5f; }
+.lesson-exercise .exercise-label { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; color: var(--forest); }
+.lesson-exercise p { font-size: 0.95rem; line-height: 1.75; color: var(--ink-soft); }
 .key-points { margin-top: 30px; padding: 22px 24px; border-radius: var(--radius); background: var(--forest-soft); border: 1px solid rgba(23, 63, 53, 0.1); }
 .key-points h2 { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; letter-spacing: -0.01em; color: var(--forest); }
 .key-points ul { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }

@@ -28,7 +28,8 @@ Beberapa temuan sudah diperbaiki dan diverifikasi ulang:
 - Contoh yang tidak mempraktikkan topik diperbaiki: `testing` kini berisi `TestTotal` table-driven; `http-server` memakai `httptest`; `rest-project` menjalankan routing + handler JSON lewat `httptest`; `performance` berisi `BenchmarkTotal`; `cli-project` memakai `flag.FlagSet`; `observability` memakai `slog` dengan output deterministik; `deployment` memanggil `Shutdown`; `capstone` menjalankan POST /catatan lengkap dengan validasi.
 - Validasi ulang: **37/37 contoh lolos `go run` dengan output cocok (0 error, 0 mismatch)**; **37/37 juga lolos melalui API Go Playground** (4 timeout sementara berhasil saat diulang).
 - Label durasi di halaman materi diubah dari "menit baca" menjadi "estimasi ... menit"; angka materi di Home/Kurikulum kini dinamis.
-- Statistik konten sekarang: 37 materi, 3.164 kata konten, total estimasi 887 menit. Kendala yang tersisa: topik concurrency/pengujian masih lebih ringkas daripada konten ideal.
+- Seluruh 37 materi kini memiliki blok **Latihan** yang ditampilkan khusus di halaman materi; 8 kuis hafalan diganti menjadi soal skenario/prediksi output (slice, pointer, testing, goroutine, channel, sync, JSON, database).
+- Statistik konten sekarang: 37 materi, **4.817 kata konten** (naik dari 1.851), total estimasi 887 menit. Kendala yang tersisa: sebagian topik masih lebih ringkas daripada konten ideal dan `database` tetap ilustrasi.
 
 Temuan yang masih terbuka: kedalaman sebagian besar lesson lama masih 2 paragraf pendek, contoh `database` masih ilustrasi karena Playground tidak menyediakan database, kualitas kuis sebagian masih hafalan, dan beberapa topik lanjutan (mis. transaksi nyata, `errors.As` mendalam, `http.Client` retry) belum menjadi lesson praktik. Rekomendasi pengembangan lanjutan tetap berlaku.
 

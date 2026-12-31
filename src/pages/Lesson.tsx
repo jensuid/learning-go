@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Bookmark, BookOpen, Check, CheckCircle2, ChevronRight, Clock3, Code2, FlaskConical, HelpCircle, Lightbulb, List, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, BookOpen, Check, CheckCircle2, ChevronRight, Clock3, Code2, FlaskConical, HelpCircle, Lightbulb, List, Target, X } from 'lucide-react';
 import CodeRunner from '../components/CodeRunner';
 import { HttpSimulation, PointerSimulation, SliceSimulation, GoroutineSimulation, ChannelSimulation } from '../components/Simulations';
 import { allLessons, findLesson, modules } from '../data/curriculum';
@@ -125,7 +125,9 @@ export default function LessonPage() {
 
           <section className="lesson-body">
             <span className="eyebrow"><Lightbulb size={14} /> TENTANG KONSEP INI</span>
-            {paragraphs.map((paragraph, i) => <p key={i}>{paragraph}</p>)}
+            {paragraphs.map((paragraph, i) => paragraph.startsWith('Latihan:')
+              ? <div className="lesson-exercise" key={i}><span className="exercise-label"><Target size={15} /> LATIHAN</span><p>{paragraph.replace(/^Latihan:\s*/, '')}</p></div>
+              : <p key={i}>{paragraph}</p>)}
             <div className="key-points"><h2><CheckCircle2 size={18} /> Yang perlu diingat</h2><ul>{lesson.keyPoints.map((point) => <li key={point}><Check size={16} /> {point}</li>)}</ul></div>
           </section>
 

@@ -31,7 +31,8 @@ go run ./cmd/server -addr :8080 -dist ./dist
   defer/panic/recover, closure, string/rune, embedding, io.Reader/Writer,
   HTTP client, serta contoh testing, benchmark, REST, dan capstone yang runnable.
 - **Halaman materi**: penjelasan konsep, poin kunci, contoh kode yang dapat
-  dijalankan langsung, kuis dengan umpan balik, tandai selesai, simpan materi.
+  dijalankan langsung, blok Latihan di setiap materi, kuis dengan umpan balik,
+  tandai selesai, simpan materi.
 - **Lab visual**: simulasi slice/backing array, pointer, scheduler goroutine,
   channel (unbuffered & buffered), dan perjalanan HTTP request.
 - **Playground**: editor kode Go (CodeMirror) dengan eksekusi melalui proxy
