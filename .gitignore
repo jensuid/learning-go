@@ -9,6 +9,7 @@ dist/
 *.out
 /server
 /ruanggo
+/bin/
 
 # logs & editor
 *.log

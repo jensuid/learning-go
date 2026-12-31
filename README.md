@@ -51,3 +51,38 @@ cmd/server/main.go       # server Go: aset statis + proxy execute
 
 Contoh kode di `curriculum.ts` diverifikasi dapat dikompilasi dan dijalankan
 dengan `go run`; semua modul TypeScript lolos `tsc --noEmit`.
+
+## Akses via tailnet
+
+Server produksi berjalan sebagai service systemd user `ruanggo.service` dan
+hanya mendengarkan di alamat IP tailnet (bukan `0.0.0.0`), sehingga tidak
+terekspos ke LAN maupun internet publik.
+
+```bash
+# build ulang bila kode berubah
+npm run build
+go build -o bin/ruanggo ./cmd/server
+
+# pasang / perbarui service
+cp deploy/ruanggo.service ~/.config/systemd/user/ruanggo.service
+XDG_RUNTIME_DIR=/run/user/$(id -u) systemctl --user daemon-reload
+XDG_RUNTIME_DIR=/run/user/$(id -u) systemctl --user enable --now ruanggo.service
+
+# cek
+XDG_RUNTIME_DIR=/run/user/$(id -u) systemctl --user status ruanggo.service
+curl -s http://$(tailscale ip -4):8090/api/health
+```
+
+URL akses dari perangkat lain di tailnet yang sama:
+
+- `http://administrator.tail6669e9.ts.net:8090/` (MagicDNS)
+- `http://100.84.9.49:8090/` (IP tailnet)
+
+Untuk HTTPS, jalankan sekali sebagai root agar Serve menambah listener 8090:
+
+```bash
+sudo tailscale serve --bg --https=8090 http://127.0.0.1:8090
+sudo tailscale set --operator=$USER   # opsional: agar tidak perlu sudo lagi
+```
+
+Setelah itu gunakan `https://administrator.tail6669e9.ts.net:8090/`.
