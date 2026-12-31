@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# Go binaries
+*.exe
+*.out
+/server
+/ruanggo
+
+# logs & editor
+*.log
+.DS_Store
+.vscode/
+.idea/
+.env
+.env.*
