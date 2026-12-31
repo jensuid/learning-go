@@ -63,6 +63,8 @@ function addDays(date: Date, days: number) {
   return next;
 }
 
+const REVIEW_INTERVALS = [1, 3, 7, 14, 30, 60];
+
 function readProgress(): StoredProgress {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -162,7 +164,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         const previous = schedule[review.questionId];
         if (review.correct) {
           const correctStreak = (previous?.correctStreak ?? 0) + 1;
-          const interval = correctStreak === 1 ? 1 : correctStreak === 2 ? 3 : Math.min(60, Math.max(1, (previous?.interval ?? 1)) * 2);
+          const interval = REVIEW_INTERVALS[Math.min(correctStreak - 1, REVIEW_INTERVALS.length - 1)];
           schedule[review.questionId] = {
             interval,
             due: localDateKey(addDays(new Date(), interval)),
