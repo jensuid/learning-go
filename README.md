@@ -39,6 +39,12 @@ go run ./cmd/server -addr :8080 -dist ./dist
 - **Asesmen per modul**: 8 soal per modul (56 soal), skor tersimpan,
   pembahasan, tombol “Ulangi yang salah” dari hub maupun hasil, dan soal yang
   sudah benar di latihan dihapus dari daftar salah tanpa mengubah skor terbaik.
+- **Spaced repetition**: setiap soal yang dikerjakan dijadwalkan ulang
+  (1 → 3 → 7 → ... hari); hub menampilkan soal jatuh tempo dan mode review
+  `?review=due`.
+- **Proyek multi-file**: halaman `/proyek` berisi starter Layanan Catatan
+  (`cmd/`, `internal/domain`, `internal/repository`, `internal/httpapi`),
+  unduhan ZIP, pratinjau per file, dan checklist lokal yang tersimpan.
 - **Lab visual**: simulasi slice/backing array, pointer, scheduler goroutine,
   channel (unbuffered & buffered), dan perjalanan HTTP request.
 - **Playground**: editor kode Go (CodeMirror) dengan eksekusi melalui proxy
@@ -54,10 +60,12 @@ go run ./cmd/server -addr :8080 -dist ./dist
 ```
 src/
   data/curriculum.ts     # seluruh konten 42 materi + kuis
+  data/project.ts        # metadata starter project multi-file
   lib/progress.tsx       # context progres + localStorage
   components/            # layout, editor, code runner, simulasi
   pages/                 # Home, Curriculum, Lesson, Assessment, Lab, Playground
 cmd/server/main.go       # server Go: aset statis + proxy execute
+public/starter/catatan/  # file proyek starter yang dapat diunduh
 ```
 
 Contoh kode di `curriculum.ts` diverifikasi dapat dikompilasi dan dijalankan

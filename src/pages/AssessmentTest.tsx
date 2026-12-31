@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, RotateCcw, X } from 'lucide-react';
 import { modules } from '../data/curriculum';
-import { useProgress } from '../lib/progress';
+import { localDateKey, useProgress } from '../lib/progress';
 
 type Result = { correct: number; total: number; score: number; wrongIds: string[]; full: boolean };
 
@@ -10,29 +10,43 @@ export default function AssessmentTest() {
   const { moduleId } = useParams();
   const module = modules.find((item) => item.id === moduleId);
   const [searchParams] = useSearchParams();
-  const reviewWrong = searchParams.get('review') === 'wrong';
-  const { assessments, saveAssessment } = useProgress();
-  const storedWrongIds = module ? (assessments[module.id]?.wrongIds ?? []) : [];
+  const reviewMode = searchParams.get('review');
+  const { assessments, saveAssessment, recordReviews, reviewSchedule } = useProgress();
+  const wrongIds = module ? (assessments[module.id]?.wrongIds ?? []) : [];
+  const dueIds = module
+    ? module.assessment
+      .filter((question) => {
+        const schedule = reviewSchedule[question.id];
+        return schedule !== undefined && schedule.due <= localDateKey();
+      })
+      .map((question) => question.id)
+    : [];
+  const initialPracticeIds = reviewMode === 'wrong' ? wrongIds : reviewMode === 'due' ? dueIds : [];
   const [questionIds, setQuestionIds] = useState<string[]>(
-    module
-      ? (reviewWrong && storedWrongIds.length > 0 ? storedWrongIds : module.assessment.map((item) => item.id))
-      : [],
+    module ? (initialPracticeIds.length > 0 ? initialPracticeIds : module.assessment.map((item) => item.id)) : [],
   );
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
-  const [practice, setPractice] = useState(reviewWrong && storedWrongIds.length > 0);
+  const [practice, setPractice] = useState(initialPracticeIds.length > 0);
 
   useEffect(() => {
     if (!module) return;
-    const wrongIds = assessments[module.id]?.wrongIds ?? [];
-    setQuestionIds(reviewWrong && wrongIds.length > 0 ? wrongIds : module.assessment.map((item) => item.id));
+    const nextWrongIds = assessments[module.id]?.wrongIds ?? [];
+    const nextDueIds = module.assessment
+      .filter((question) => {
+        const schedule = reviewSchedule[question.id];
+        return schedule !== undefined && schedule.due <= localDateKey();
+      })
+      .map((question) => question.id);
+    const nextPracticeIds = reviewMode === 'wrong' ? nextWrongIds : reviewMode === 'due' ? nextDueIds : [];
+    setQuestionIds(nextPracticeIds.length > 0 ? nextPracticeIds : module.assessment.map((item) => item.id));
     setAnswers({});
     setSubmitted(false);
     setResult(null);
-    setPractice(reviewWrong && wrongIds.length > 0);
+    setPractice(nextPracticeIds.length > 0);
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [moduleId, reviewWrong]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [moduleId, reviewMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!module) {
     return (
@@ -59,9 +73,11 @@ export default function AssessmentTest() {
     if (!allAnswered) return;
     const correct = questions.filter((item) => answers[item.id] === item.answer).length;
     const score = Math.round((correct / questions.length) * 100);
-    const wrongIds = questions.filter((item) => answers[item.id] !== item.answer).map((item) => item.id);
-    saveAssessment({ moduleId: module.id, correct, total: questions.length, score, wrongIds, at: new Date().toISOString(), practice: !isFullAttempt });
-    setResult({ correct, total: questions.length, score, wrongIds, full: isFullAttempt });
+    const sessionWrongIds = questions.filter((item) => answers[item.id] !== item.answer).map((item) => item.id);
+    const correctIds = questions.filter((item) => answers[item.id] === item.answer).map((item) => item.id);
+    recordReviews(questions.map((item) => ({ questionId: item.id, correct: answers[item.id] === item.answer })));
+    saveAssessment({ moduleId: module.id, correct, total: questions.length, score, wrongIds: sessionWrongIds, at: new Date().toISOString(), practice: !isFullAttempt, correctIds });
+    setResult({ correct, total: questions.length, score, wrongIds: sessionWrongIds, full: isFullAttempt });
     setSubmitted(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -85,7 +101,7 @@ export default function AssessmentTest() {
     <div className="assessment-test page-width">
       <div className="assessment-test-top">
         <Link to="/asesmen" className="assessment-back"><ArrowLeft size={16} /> Semua asesmen</Link>
-        <span className="assessment-test-meta">Modul {module.number} · {questions.length} soal{practice ? ' · latihan soal salah' : ''}</span>
+        <span className="assessment-test-meta">Modul {module.number} · {questions.length} soal{practice ? (reviewMode === 'due' ? ' · review jatuh tempo' : reviewMode === 'wrong' ? ' · latihan soal salah' : ' · latihan') : ''}</span>
       </div>
       <header className="assessment-test-head">
         <span className="eyebrow">UJI MODUL {module.number}</span>
@@ -108,7 +124,7 @@ export default function AssessmentTest() {
           <div>
             <span className="eyebrow">HASIL UJI</span>
             <h2>{scoreMessage}</h2>
-            <p>{result.correct} dari {result.total} jawaban benar. {result.full ? `Skor terbaikmu ${bestScore}%.` : `Ini latihan soal yang salah; skor terbaik uji penuhmu ${previousBest}%.`}</p>
+            <p>{result.correct} dari {result.total} jawaban benar. {result.full ? `Skor terbaikmu ${bestScore}%.` : `Ini sesi latihan; skor terbaik uji penuhmu ${previousBest}%.`}</p>
             <div className="assessment-actions">
               {result.wrongIds.length > 0 && (
                 <button className="button button-primary" onClick={() => retry(result.wrongIds, true)}>

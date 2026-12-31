@@ -35,7 +35,8 @@ Temuan Kritis dan sebagian besar Tinggi sudah diperbaiki dan diverifikasi ulang 
 - **Streak:** sekarang memakai tanggal lokal pengguna, bukan UTC.
 - **Bilah progres materi:** diberi peran `progressbar` dengan label "Posisi materi dalam kurikulum".
 - **Simulasi goroutine:** memilih goroutine yang belum selesai secara acak sehingga urutan tidak lagi selalu 1→2→3.
-- **Tema gelap & ukuran teks:** panel pengaturan tampilan di header menyediakan tema Terang/Gelap dan ukuran Kecil/Normal/Besar, tersimpan di `localStorage`, dengan skrip awal untuk mencegah kilatan tema. Kontras token gelap: ink 16:1, ink-soft 11,8:1, muted 5,9–7,3:1, aksen 11–12:1. Breakpoint navigasi dinaikkan ke 1080px agar header tidak overflow saat teks Besar; diverifikasi 0 overflow di 390, 1024, 1081, dan 1440.
+- **Tema gelap & ukuran teks:** panel pengaturan tampilan di header menyediakan tema Terang/Gelap dan ukuran Kecil/Normal/Besar, tersimpan di `localStorage`, dengan skrip awal untuk mencegah kilatan tema. Kontras token gelap: ink 16:1, ink-soft 11,8:1, muted 5,9–7,3:1, aksen 11–12:1. Breakpoint navigasi dinaikkan ke 1220px (pencarian ringkas hingga 1320px) agar header tidak overflow saat teks Besar; diverifikasi 0 overflow di 390, 1024, 1221, 1321, dan 1440.
+- **Halaman proyek & header:** `/proyek` menampilkan daftar file, pratinjau kode, unduhan ZIP/file, dan checklist; semua 0 overflow di 390/1440. Nav lima item dan teks Besar diverifikasi 0 overflow di 1221/1321/1440 setelah jarak header dirapatkan.
 - **Validasi:** 0 error konsol; semua halaman di atas dimuat ulang setelah build; tidak ada overflow horizontal pada lima halaman di lima viewport.
 
 Belum ditangani: target 44px untuk tautan inline, pengujian pembaca layar nyata, dan evaluasi estetika berbasis screenshot.

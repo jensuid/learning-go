@@ -12,6 +12,8 @@ type StoredProgress = {
   minutes: number;
   quizAnswers: Record<string, number>;
   assessments: Record<string, AssessmentRecord>;
+  reviewSchedule: Record<string, ReviewScheduleEntry>;
+  projectChecks: Record<string, boolean>;
 };
 
 export type AssessmentResult = {
@@ -22,6 +24,14 @@ export type AssessmentResult = {
   wrongIds: string[];
   at: string;
   practice?: boolean;
+  correctIds?: string[];
+};
+
+export type ReviewScheduleEntry = {
+  interval: number;
+  due: string;
+  lastReviewed: string;
+  correctStreak: number;
 };
 
 type AssessmentRecord = {
@@ -37,14 +47,20 @@ type AssessmentRecord = {
 
 const initialProgress: StoredProgress = {
   completed: [], bookmarks: [], lastLesson: 'hello-go', streak: 1,
-  lastVisit: '', minutes: 0, quizAnswers: {}, assessments: {},
+  lastVisit: '', minutes: 0, quizAnswers: {}, assessments: {}, reviewSchedule: {}, projectChecks: {},
 };
 
-function localDate(date = new Date()) {
+export function localDateKey(date = new Date()) {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+function addDays(date: Date, days: number) {
+  const next = new Date(date);
+  next.setDate(next.getDate() + days);
+  return next;
 }
 
 function readProgress(): StoredProgress {
@@ -62,6 +78,8 @@ type ProgressContextValue = StoredProgress & {
   setLastLesson: (id: string) => void;
   answerQuiz: (id: string, answer: number) => void;
   saveAssessment: (result: AssessmentResult) => void;
+  recordReviews: (reviews: { questionId: string; correct: boolean }[]) => void;
+  toggleProjectCheck: (id: string) => void;
   resetProgress: () => void;
 };
 
@@ -71,10 +89,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState<StoredProgress>(readProgress);
 
   useEffect(() => {
-    const today = localDate();
+    const today = localDateKey();
     setProgress((current) => {
       if (current.lastVisit === today) return current;
-      const yesterday = localDate(new Date(Date.now() - 86_400_000));
+      const yesterday = localDateKey(new Date(Date.now() - 86_400_000));
       return { ...current, lastVisit: today, streak: current.lastVisit === yesterday ? current.streak + 1 : 1 };
     });
     const interval = window.setInterval(() => {
@@ -110,11 +128,16 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       const previous = current.assessments[result.moduleId];
       if (result.practice) {
         if (!previous) return current;
+        const correctIds = new Set(result.correctIds ?? []);
+        const merged = previous.wrongIds.filter((id) => !correctIds.has(id));
+        for (const id of result.wrongIds) {
+          if (!merged.includes(id)) merged.push(id);
+        }
         return {
           ...current,
           assessments: {
             ...current.assessments,
-            [result.moduleId]: { ...previous, wrongIds: result.wrongIds, at: result.at },
+            [result.moduleId]: { ...previous, wrongIds: merged, at: result.at },
           },
         };
       }
@@ -131,9 +154,42 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       return { ...current, assessments: { ...current.assessments, [result.moduleId]: record } };
     });
   }, []);
-  const resetProgress = useCallback(() => setProgress({ ...initialProgress, lastVisit: localDate() }), []);
+  const recordReviews = useCallback((reviews: { questionId: string; correct: boolean }[]) => {
+    if (reviews.length === 0) return;
+    setProgress((current) => {
+      const schedule = { ...current.reviewSchedule };
+      for (const review of reviews) {
+        const previous = schedule[review.questionId];
+        if (review.correct) {
+          const correctStreak = (previous?.correctStreak ?? 0) + 1;
+          const interval = correctStreak === 1 ? 1 : correctStreak === 2 ? 3 : Math.min(60, Math.max(1, (previous?.interval ?? 1)) * 2);
+          schedule[review.questionId] = {
+            interval,
+            due: localDateKey(addDays(new Date(), interval)),
+            lastReviewed: localDateKey(),
+            correctStreak,
+          };
+        } else {
+          schedule[review.questionId] = {
+            interval: 1,
+            due: localDateKey(addDays(new Date(), 1)),
+            lastReviewed: localDateKey(),
+            correctStreak: 0,
+          };
+        }
+      }
+      return { ...current, reviewSchedule: schedule };
+    });
+  }, []);
+  const toggleProjectCheck = useCallback((id: string) => {
+    setProgress((current) => ({
+      ...current,
+      projectChecks: { ...current.projectChecks, [id]: !current.projectChecks[id] },
+    }));
+  }, []);
+  const resetProgress = useCallback(() => setProgress({ ...initialProgress, lastVisit: localDateKey() }), []);
 
-  const value = useMemo(() => ({ ...progress, toggleComplete, toggleBookmark, setLastLesson, answerQuiz, saveAssessment, resetProgress }), [progress, toggleComplete, toggleBookmark, setLastLesson, answerQuiz, saveAssessment, resetProgress]);
+  const value = useMemo(() => ({ ...progress, toggleComplete, toggleBookmark, setLastLesson, answerQuiz, saveAssessment, recordReviews, toggleProjectCheck, resetProgress }), [progress, toggleComplete, toggleBookmark, setLastLesson, answerQuiz, saveAssessment, recordReviews, toggleProjectCheck, resetProgress]);
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }
 
