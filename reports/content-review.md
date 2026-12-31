@@ -20,13 +20,17 @@ Rencana awal adalah menjalankan dua reviewer independen terpisah (subagent). Itu
 
 ## Status perbaikan setelah review
 
-Beberapa temuan ringan sudah diperbaiki dan diverifikasi ulang:
+Beberapa temuan sudah diperbaiki dan diverifikasi ulang:
 
 - `skOR` → `skor`; klaim "variabel tidak digunakan ditolak" sekarang menyebutkan variabel lokal dan pengecualian variabel tingkat package; "di-roll forward" → "dimajukan (roll forward)"; "standard library" → "pustaka standar Go"; pertanyaan kuis channel diperbaiki.
 - Contoh `goroutines` sekarang memakai `sync.WaitGroup` (bukan `time.Sleep` untuk menunggu) dan output-nya deterministik: `kedua goroutine selesai` lalu `main selesai`.
-- Validasi ulang: seluruh contoh yang dapat dijalankan cocok; `go run` 29 contoh (satu-satunya yang dilewati: `observability` karena timestamp) — 0 error, 0 mismatch.
+- Kurikulum diperluas dari 30 menjadi **37 materi**: ditambah `toolchain`, `defer-panic-recover`, `closures`, `strings-runes`, `embedding-assert`, `io-readers`, dan `http-client`.
+- Contoh yang tidak mempraktikkan topik diperbaiki: `testing` kini berisi `TestTotal` table-driven; `http-server` memakai `httptest`; `rest-project` menjalankan routing + handler JSON lewat `httptest`; `performance` berisi `BenchmarkTotal`; `cli-project` memakai `flag.FlagSet`; `observability` memakai `slog` dengan output deterministik; `deployment` memanggil `Shutdown`; `capstone` menjalankan POST /catatan lengkap dengan validasi.
+- Validasi ulang: **37/37 contoh lolos `go run` dengan output cocok (0 error, 0 mismatch)**; **37/37 juga lolos melalui API Go Playground** (4 timeout sementara berhasil saat diulang).
+- Label durasi di halaman materi diubah dari "menit baca" menjadi "estimasi ... menit"; angka materi di Home/Kurikulum kini dinamis.
+- Statistik konten sekarang: 37 materi, 3.164 kata konten, total estimasi 887 menit. Kendala yang tersisa: topik concurrency/pengujian masih lebih ringkas daripada konten ideal.
 
-Temuan Kritis/Tinggi lainnya (kedalaman konten, contoh yang tidak mempraktikkan topik, topik yang hilang, durasi, dan kualitas asesmen) **belum diperbaiki** dan tetap menjadi rekomendasi utama.
+Temuan yang masih terbuka: kedalaman sebagian besar lesson lama masih 2 paragraf pendek, contoh `database` masih ilustrasi karena Playground tidak menyediakan database, kualitas kuis sebagian masih hafalan, dan beberapa topik lanjutan (mis. transaksi nyata, `errors.As` mendalam, `http.Client` retry) belum menjadi lesson praktik. Rekomendasi pengembangan lanjutan tetap berlaku.
 
 ## Bukti verifikasi kode
 

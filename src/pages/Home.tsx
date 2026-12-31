@@ -25,7 +25,7 @@ export default function Home() {
           <h1>Dari sekadar bisa,<br />menjadi <em>benar-benar paham.</em></h1>
           <p className="hero-description">Kuasai Go melalui penjelasan yang jernih, simulasi interaktif, dan praktik nyata. Satu konsep demi satu konsep, hingga semuanya masuk akal.</p>
           <div className="hero-actions"><Link to={completed.length ? `/belajar/${current.id}` : '/belajar/hello-go'} className="button button-primary button-large">{completed.length ? 'Lanjutkan belajar' : 'Mulai dari fondasi'}<ArrowRight size={19} /></Link><Link to="/kurikulum" className="text-link">Jelajahi kurikulum <ChevronRight size={17} /></Link></div>
-          <div className="hero-meta"><span><BookOpen size={15} /> 30 materi terstruktur</span><span><FlaskConical size={15} /> 5 lab interaktif</span><span><span className="tiny-check">✓</span> Gratis, tanpa daftar</span></div>
+          <div className="hero-meta"><span><BookOpen size={15} /> {allLessons.length} materi terstruktur</span><span><FlaskConical size={15} /> 5 lab interaktif</span><span><span className="tiny-check">✓</span> Gratis, tanpa daftar</span></div>
         </div>
         <HeroDiagram />
       </section>

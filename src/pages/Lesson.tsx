@@ -118,7 +118,7 @@ export default function LessonPage() {
             <div className="lesson-top-actions"><button className={`bookmark-button ${isBookmarked ? 'active' : ''}`} onClick={() => toggleBookmark(lesson.id)}><Bookmark size={16} fill={isBookmarked ? 'currentColor' : 'none'} /> {isBookmarked ? 'Disimpan' : 'Simpan'}</button><button ref={tocToggleRef} className="icon-button toc-toggle" onClick={() => setTocOpen(true)} aria-label="Buka daftar materi" aria-expanded={tocOpen} aria-controls="lesson-toc"><List size={18} /></button></div>
           </div>
           <header className="lesson-header">
-            <div className="lesson-tags"><span className={`type-badge type-${lesson.type}`}>{lesson.type === 'materi' ? <BookOpen size={13} /> : lesson.type === 'praktik' ? <Code2 size={13} /> : <HelpCircle size={13} />}{lesson.type}</span><span><Clock3 size={14} /> {lesson.duration} menit baca</span>{isDone && <span className="done-badge"><CheckCircle2 size={14} /> Selesai</span>}</div>
+            <div className="lesson-tags"><span className={`type-badge type-${lesson.type}`}>{lesson.type === 'materi' ? <BookOpen size={13} /> : lesson.type === 'praktik' ? <Code2 size={13} /> : <HelpCircle size={13} />}{lesson.type}</span><span><Clock3 size={14} /> estimasi {lesson.duration} menit</span>{isDone && <span className="done-badge"><CheckCircle2 size={14} /> Selesai</span>}</div>
             <h1>{lesson.title}</h1>
             <p className="lesson-lead">{lesson.description}</p>
           </header>
