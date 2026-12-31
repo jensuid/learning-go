@@ -25,6 +25,19 @@ go run ./cmd/server -addr :8080 -dist ./dist
 # buka http://localhost:8080
 ```
 
+## Pengujian
+
+```bash
+npm test                         # unit test Vitest
+npx playwright install chromium # sekali per mesin
+npm run test:e2e                 # rute, interaksi, dan axe di 6 viewport
+npm run test:e2e:a11y            # hanya matriks aksesibilitas
+```
+
+`test:e2e` menyajikan build produksi di `dist/` melalui `vite preview` pada
+port 4173, jadi jalankan `npm run build` lebih dahulu. CI di
+`.github/workflows/ci.yml` menjalankan unit test, build, lalu Playwright + axe.
+
 ## Fitur
 
 - **Kurikulum**: 7 modul — Fondasi, Data & struktur program, Membangun aplikasi,
@@ -70,15 +83,19 @@ src/
   data/curriculum.ts     # seluruh konten 42 materi + 70 soal
   data/project.ts        # metadata starter project multi-file
   lib/assessment.ts      # pengacakan urutan opsi asesmen
+  lib/progressModel.ts   # helper progres, SRS, dan assessment yang diuji
   lib/progress.tsx       # context progres + localStorage
   components/            # layout, editor, code runner, simulasi
   pages/                 # Home, Curriculum, Lesson, Assessment, Lab, Playground
 cmd/server/main.go       # server Go: aset statis + proxy execute
 public/starter/          # proyek starter catatan dan catatan-sqlite + ZIP
+tests/e2e/               # rute, interaksi, dan aksesibilitas (Playwright + axe)
 ```
 
 Contoh kode di `curriculum.ts` diverifikasi dapat dikompilasi dan dijalankan
-dengan `go run`; semua modul TypeScript lolos `tsc --noEmit`.
+dengan `go run`; semua modul TypeScript lolos `tsc --noEmit`. Unit test mencakup
+validasi kurikulum, SRS/progres, dan pengacakan opsi; E2E mencakup rute,
+interaksi utama, serta pemeriksaan axe pada seluruh rute dan 6 viewport.
 
 ## Akses via tailnet
 

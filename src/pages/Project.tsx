@@ -148,7 +148,7 @@ export default function Project() {
           </div>
           {loading && <div className="project-code-error">Memuat file…</div>}
           {!loading && error && <div className="project-code-error">{error}</div>}
-          {!loading && !error && <pre className="project-code"><code>{content}</code></pre>}
+          {!loading && !error && <pre className="project-code" tabIndex={0}><code>{content}</code></pre>}
         </section>
       </div>
 

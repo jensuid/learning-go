@@ -29,7 +29,7 @@ export function SliceSimulation({ embedded = false }: { embedded?: boolean }) {
   return (
     <div className={`simulation ${embedded ? 'embedded' : ''}`}>
       <SimHeader title="Anatomi sebuah slice" subtitle="Amati hubungan slice header dengan backing array saat append dipanggil." />
-      <div className="sim-code"><span>{'numbers := []int{10, 20}'}</span><span className="active">numbers = append(numbers, {(items.length + 1) * 10}) <i>← coba jalankan</i></span></div>
+      <div className="sim-code" tabIndex={0}><span>{'numbers := []int{10, 20}'}</span><span className="active">numbers = append(numbers, {(items.length + 1) * 10}) <i>← coba jalankan</i></span></div>
       <div className="slice-workbench">
         <div className="slice-header-box"><div className="box-label"><MemoryStick size={15} /> SLICE HEADER</div><div className="slice-fields"><span><small>pointer</small><strong>{address}</strong></span><span><small>length</small><strong>{items.length}</strong></span><span><small>capacity</small><strong>{capacity}</strong></span></div></div>
         <div className="slice-pointer-line"><i /><ArrowDown size={18} /><span>menunjuk ke</span></div>
@@ -48,7 +48,7 @@ export function PointerSimulation({ embedded = false }: { embedded?: boolean }) 
   return (
     <div className={`simulation ${embedded ? 'embedded' : ''}`}>
       <SimHeader title="Pointer: satu nilai, dua akses" subtitle="Lihat bagaimana fungsi mengubah nilai asli melalui alamat memori." />
-      <div className="sim-code"><span>score := 80</span><span>func addBonus(value *int) {'{'} *value += 10 {'}'}</span><span className="active">addBonus(&score) <i>← kirim alamat, bukan salinan</i></span></div>
+      <div className="sim-code" tabIndex={0}><span>score := 80</span><span>func addBonus(value *int) {'{'} *value += 10 {'}'}</span><span className="active">addBonus(&score) <i>← kirim alamat, bukan salinan</i></span></div>
       <div className="pointer-workbench">
         <div className="pointer-variable"><div className="box-label">FUNGSI MAIN</div><div className="variable-card"><span>score</span><strong className={changed ? 'value-changed' : ''}>{score}</strong><small>alamat: 0x2000</small></div></div>
         <div className="pointer-path"><span>&score</span><div className="pointer-arrow"><i /><ArrowRight size={21} /></div><small>0x2000</small></div>

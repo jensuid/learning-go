@@ -38,6 +38,7 @@ export default function Layout() {
   const searchTriggerRef = useRef<HTMLButtonElement>(null);
   const searchModalRef = useRef<HTMLElement>(null);
   const displayRef = useRef<HTMLDivElement>(null);
+  const displayTriggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
@@ -86,7 +87,10 @@ export default function Layout() {
       if (!displayRef.current?.contains(event.target as Node)) setDisplayOpen(false);
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setDisplayOpen(false);
+      if (event.key === 'Escape') {
+        setDisplayOpen(false);
+        displayTriggerRef.current?.focus();
+      }
     };
     document.addEventListener('mousedown', handlePointerDown);
     window.addEventListener('keydown', handleKeyDown);
@@ -219,11 +223,11 @@ export default function Layout() {
             ))}
           </nav>
           <div className="header-actions">
-            <button ref={searchTriggerRef} className="search-trigger" onClick={() => setSearchOpen(true)} aria-label="Cari materi atau halaman" aria-haspopup="dialog">
+            <button ref={searchTriggerRef} className="search-trigger" onClick={() => setSearchOpen(true)} aria-haspopup="dialog">
               <Search size={17} /><span>Cari materi...</span><kbd>⌘ K</kbd>
             </button>
             <div className="display-settings" ref={displayRef}>
-              <button className="icon-button" onClick={() => setDisplayOpen((open) => !open)} aria-label="Pengaturan tampilan" aria-expanded={displayOpen} aria-controls="display-panel">
+              <button ref={displayTriggerRef} className="icon-button" onClick={() => setDisplayOpen((open) => !open)} aria-label="Pengaturan tampilan" aria-expanded={displayOpen} aria-controls="display-panel">
                 <SlidersHorizontal size={18} />
               </button>
               {displayOpen && (
@@ -257,7 +261,7 @@ export default function Layout() {
         </div>
       </header>
 
-      <main id="main-content"><Outlet /></main>
+      <main id="main-content" tabIndex={-1}><Outlet /></main>
 
       {!isLesson && (
         <footer className="site-footer">
