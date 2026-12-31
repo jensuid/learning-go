@@ -37,7 +37,8 @@ go run ./cmd/server -addr :8080 -dist ./dist
   dijalankan langsung, blok Latihan di setiap materi, kuis dengan umpan balik,
   tandai selesai, simpan materi.
 - **Asesmen per modul**: 8 soal per modul (56 soal), skor tersimpan,
-  pembahasan, dan tombol “Ulangi yang salah”.
+  pembahasan, tombol “Ulangi yang salah” dari hub maupun hasil, dan soal yang
+  sudah benar di latihan dihapus dari daftar salah tanpa mengubah skor terbaik.
 - **Lab visual**: simulasi slice/backing array, pointer, scheduler goroutine,
   channel (unbuffered & buffered), dan perjalanan HTTP request.
 - **Playground**: editor kode Go (CodeMirror) dengan eksekusi melalui proxy

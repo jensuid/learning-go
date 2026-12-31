@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, RotateCcw, X } from 'lucide-react';
 import { modules } from '../data/curriculum';
 import { useProgress } from '../lib/progress';
@@ -9,22 +9,30 @@ type Result = { correct: number; total: number; score: number; wrongIds: string[
 export default function AssessmentTest() {
   const { moduleId } = useParams();
   const module = modules.find((item) => item.id === moduleId);
+  const [searchParams] = useSearchParams();
+  const reviewWrong = searchParams.get('review') === 'wrong';
   const { assessments, saveAssessment } = useProgress();
-  const [questionIds, setQuestionIds] = useState<string[]>(module ? module.assessment.map((item) => item.id) : []);
+  const storedWrongIds = module ? (assessments[module.id]?.wrongIds ?? []) : [];
+  const [questionIds, setQuestionIds] = useState<string[]>(
+    module
+      ? (reviewWrong && storedWrongIds.length > 0 ? storedWrongIds : module.assessment.map((item) => item.id))
+      : [],
+  );
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
-  const [practice, setPractice] = useState(false);
+  const [practice, setPractice] = useState(reviewWrong && storedWrongIds.length > 0);
 
   useEffect(() => {
     if (!module) return;
-    setQuestionIds(module.assessment.map((item) => item.id));
+    const wrongIds = assessments[module.id]?.wrongIds ?? [];
+    setQuestionIds(reviewWrong && wrongIds.length > 0 ? wrongIds : module.assessment.map((item) => item.id));
     setAnswers({});
     setSubmitted(false);
     setResult(null);
-    setPractice(false);
+    setPractice(reviewWrong && wrongIds.length > 0);
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [moduleId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [moduleId, reviewWrong]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!module) {
     return (
@@ -52,9 +60,7 @@ export default function AssessmentTest() {
     const correct = questions.filter((item) => answers[item.id] === item.answer).length;
     const score = Math.round((correct / questions.length) * 100);
     const wrongIds = questions.filter((item) => answers[item.id] !== item.answer).map((item) => item.id);
-    if (isFullAttempt) {
-      saveAssessment({ moduleId: module.id, correct, total: questions.length, score, wrongIds, at: new Date().toISOString() });
-    }
+    saveAssessment({ moduleId: module.id, correct, total: questions.length, score, wrongIds, at: new Date().toISOString(), practice: !isFullAttempt });
     setResult({ correct, total: questions.length, score, wrongIds, full: isFullAttempt });
     setSubmitted(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -79,7 +85,7 @@ export default function AssessmentTest() {
     <div className="assessment-test page-width">
       <div className="assessment-test-top">
         <Link to="/asesmen" className="assessment-back"><ArrowLeft size={16} /> Semua asesmen</Link>
-        <span className="assessment-test-meta">Modul {module.number} · {questions.length} soal</span>
+        <span className="assessment-test-meta">Modul {module.number} · {questions.length} soal{practice ? ' · latihan soal salah' : ''}</span>
       </div>
       <header className="assessment-test-head">
         <span className="eyebrow">UJI MODUL {module.number}</span>

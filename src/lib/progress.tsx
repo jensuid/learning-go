@@ -21,9 +21,16 @@ export type AssessmentResult = {
   score: number;
   wrongIds: string[];
   at: string;
+  practice?: boolean;
 };
 
-type AssessmentRecord = AssessmentResult & {
+type AssessmentRecord = {
+  moduleId: string;
+  correct: number;
+  total: number;
+  score: number;
+  wrongIds: string[];
+  at: string;
   attempts: number;
   bestScore: number;
 };
@@ -101,8 +108,23 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const saveAssessment = useCallback((result: AssessmentResult) => {
     setProgress((current) => {
       const previous = current.assessments[result.moduleId];
+      if (result.practice) {
+        if (!previous) return current;
+        return {
+          ...current,
+          assessments: {
+            ...current.assessments,
+            [result.moduleId]: { ...previous, wrongIds: result.wrongIds, at: result.at },
+          },
+        };
+      }
       const record: AssessmentRecord = {
-        ...result,
+        moduleId: result.moduleId,
+        correct: result.correct,
+        total: result.total,
+        score: result.score,
+        wrongIds: result.wrongIds,
+        at: result.at,
         attempts: (previous?.attempts ?? 0) + 1,
         bestScore: Math.max(previous?.bestScore ?? 0, result.score),
       };

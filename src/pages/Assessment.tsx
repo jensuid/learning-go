@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ClipboardCheck, Target } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ClipboardCheck, RotateCcw, Target } from 'lucide-react';
 import { modules } from '../data/curriculum';
 import { useProgress } from '../lib/progress';
 
@@ -73,6 +73,11 @@ export default function Assessment() {
               <Link to={`/asesmen/${module.id}`} className="button button-primary">
                 {result ? 'Ulangi uji modul' : 'Mulai uji modul'} <ArrowRight size={16} />
               </Link>
+              {result && result.wrongIds.length > 0 && (
+                <Link to={`/asesmen/${module.id}?review=wrong`} className="text-link assessment-retry">
+                  <RotateCcw size={14} /> Ulangi yang salah ({result.wrongIds.length})
+                </Link>
+              )}
             </article>
           );
         })}
